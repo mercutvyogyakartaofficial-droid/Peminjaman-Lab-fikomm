@@ -325,7 +325,7 @@
                             </div>
                         </div>
                         <div class="col-span-1">
-                            <label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Tanggal & Jam Kembali*</label>
+                            <label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Tanggal & Jam Kembali *</label>
                             <div class="flex gap-1">
                                 <input type="date" id="inputTanggalKembali" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500">
                                 <input type="time" id="inputJamKembali" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500">
@@ -348,7 +348,7 @@
                         <p class="text-[11px] font-bold uppercase text-gray-500 dark:text-gray-400">Ketentuan Checkout *</p>
                         <label class="flex items-start gap-2.5 cursor-pointer bg-blue-50/60 dark:bg-slate-800/60 p-2.5 rounded-lg border border-blue-100 dark:border-slate-600 hover:border-blue-300 transition-colors">
                             <input type="checkbox" id="checkH3" class="mt-0.5 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer shrink-0">
-                            <span class="text-xs text-gray-700 dark:text-gray-300 leading-snug">Pengajuan peminjaman dilakukan maksimal <strong>H-3 hari</strong> sebelum waktu penggunaan.</span>
+                            <span class="text-xs text-gray-700 dark:text-gray-300 leading-snug">Pengajuan peminjaman dilakukan minimal <strong>H-3 hari</strong> sebelum waktu penggunaan.</span>
                         </label>
                         <label class="flex items-start gap-2.5 cursor-pointer bg-blue-50/60 dark:bg-slate-800/60 p-2.5 rounded-lg border border-blue-100 dark:border-slate-600 hover:border-blue-300 transition-colors">
                             <input type="checkbox" id="checkSyarat" class="mt-0.5 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer shrink-0">
@@ -510,7 +510,7 @@
                 <h3 class="font-bold text-lg text-white">Jadwal Tabrakan!</h3>
             </div>
             <div class="p-5 text-center">
-                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Peminjaman gagal karena item/ruang di bawah ini tidak memiliki cukup sisa unit pada tanggal dan waktu tersebut:</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Peminjaman tidak dapat dilanjutkan karena item/ruang di bawah ini sedang digunakan kegiatan fakultas atau jadwalnya bentrok:</p>
                 <div id="clashDetails" class="text-left bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-100 dark:border-red-800/50 text-xs font-semibold text-red-600 dark:text-red-400 mb-4 whitespace-pre-wrap"></div>
                 <button onclick="document.getElementById('clashModal').classList.add('hidden'); document.getElementById('clashModal').classList.remove('flex');" class="w-full py-2.5 text-sm font-bold text-white bg-gray-600 rounded-lg hover:bg-gray-700 transition-colors shadow-md">
                     Kembali & Ubah Tanggal
@@ -887,7 +887,7 @@
 
         const STORAGE_KEY_SCRIPT_URL = 'fikomm_custom_script_url';
         const STORAGE_KEY_SHEET_ID = 'fikomm_custom_sheet_id';
-        const MIGRATION_KEY = 'fikomm_url_migration_v5';
+        const MIGRATION_KEY = 'fikomm_url_migration_v7';
 
         (function forceMigrateToNewScriptUrl() {
             if (localStorage.getItem(MIGRATION_KEY) !== 'done') {
@@ -1882,20 +1882,41 @@
             container.innerHTML = '';
             cart.forEach((item, idx) => {
                 const maxUnit = getMaxStokAlat(item.id);
+                const alat = dataAlatLab.find(a => a.ID_Alat === item.id);
+                let fakultasWarnHtml = '';
+
+                if (alat && alat.Kondisi === 'Digunakan Kegiatan Fakultas') {
+                    let rentangFak = 'Tanggal belum ditentukan';
+                    if (alat.Tanggal_Fakultas_Mulai) {
+                        const tMulai = formatReadableDate(alat.Tanggal_Fakultas_Mulai);
+                        const tSelesai = alat.Tanggal_Fakultas_Selesai ? formatReadableDate(alat.Tanggal_Fakultas_Selesai) : tMulai;
+                        rentangFak = tMulai === tSelesai ? tMulai : `${tMulai} s/d ${tSelesai}`;
+                    }
+                    fakultasWarnHtml = `
+                        <div class="mt-2 p-2 rounded-lg bg-purple-50 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-700 text-[11px] text-purple-700 dark:text-purple-300 flex items-start gap-1.5">
+                            <i class="fas fa-university mt-0.5 shrink-0"></i>
+                            <span><strong>Sedang Digunakan Kegiatan Fakultas</strong> (${rentangFak}). Tidak dapat dipinjam pada jadwal tersebut.</span>
+                        </div>
+                    `;
+                }
+
                 const row = `
-                    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-700/40 rounded-xl border border-gray-200 dark:border-slate-700">
-                        <div>
-                            <span class="text-[10px] font-mono text-blue-600 dark:text-blue-400 font-bold">${item.id}</span>
-                            <h5 class="text-xs font-bold text-gray-800 dark:text-white">${item.nama}</h5>
+                    <div class="p-3 bg-gray-50 dark:bg-slate-700/40 rounded-xl border border-gray-200 dark:border-slate-700">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono text-blue-600 dark:text-blue-400 font-bold">${item.id}</span>
+                                <h5 class="text-xs font-bold text-gray-800 dark:text-white">${item.nama}</h5>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 text-xs font-bold hover:bg-gray-100">-</button>
+                                <span class="text-xs font-bold w-6 text-center">${item.qty}</span>
+                                <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 text-xs font-bold hover:bg-gray-100" ${item.qty >= maxUnit ? 'disabled' : ''}>+</button>
+                                <button onclick="removeFromCart(${idx})" class="ml-2 text-red-400 hover:text-red-600">
+                                    <i class="fas fa-trash-alt text-xs"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 text-xs font-bold hover:bg-gray-100">-</button>
-                            <span class="text-xs font-bold w-6 text-center">${item.qty}</span>
-                            <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 text-xs font-bold hover:bg-gray-100" ${item.qty >= maxUnit ? 'disabled' : ''}>+</button>
-                            <button onclick="removeFromCart(${idx})" class="ml-2 text-red-400 hover:text-red-600">
-                                <i class="fas fa-trash-alt text-xs"></i>
-                            </button>
-                        </div>
+                        ${fakultasWarnHtml}
                     </div>
                 `;
                 container.insertAdjacentHTML('beforeend', row);
@@ -1964,6 +1985,28 @@
 
             const clashList = [];
             cart.forEach(cartItem => {
+                const alat = dataAlatLab.find(a => a.ID_Alat === cartItem.id);
+
+                // Cek bentrok dengan jadwal Kegiatan Fakultas
+                if (alat && alat.Kondisi === 'Digunakan Kegiatan Fakultas') {
+                    if (alat.Tanggal_Fakultas_Mulai) {
+                        const fakStart = parseDateTimeMs(alat.Tanggal_Fakultas_Mulai, '00:00', false);
+                        const fakEnd = parseDateTimeMs(alat.Tanggal_Fakultas_Selesai || alat.Tanggal_Fakultas_Mulai, '23:59', true);
+
+                        if (startMs <= fakEnd && endMs >= fakStart) {
+                            const tMulai = formatReadableDate(alat.Tanggal_Fakultas_Mulai);
+                            const tSelesai = alat.Tanggal_Fakultas_Selesai ? formatReadableDate(alat.Tanggal_Fakultas_Selesai) : tMulai;
+                            const rentangFak = tMulai === tSelesai ? tMulai : `${tMulai} s/d ${tSelesai}`;
+                            clashList.push(`• ${cartItem.nama}: Sedang digunakan Kegiatan Fakultas (${rentangFak}) dan tidak dapat dipinjam pada jadwal tersebut.`);
+                            return;
+                        }
+                    } else {
+                        clashList.push(`• ${cartItem.nama}: Sedang digunakan Kegiatan Fakultas dan sementara tidak dapat dipinjam.`);
+                        return;
+                    }
+                }
+
+                // Cek bentrok dengan jadwal peminjaman mahasiswa lain
                 const maxUnit = getMaxStokAlat(cartItem.id);
                 let terpakaiDiJamSama = 0;
 
@@ -2543,6 +2586,21 @@
             const endMs = parseDateTimeMs(pj.tanggalKembali || pj.tanggalPinjam, pj.jamKembali, true);
 
             for (const item of (pj.items || [])) {
+                const alat = dataAlatLab.find(a => a.ID_Alat === item.id);
+                if (alat && alat.Kondisi === 'Digunakan Kegiatan Fakultas') {
+                    if (alat.Tanggal_Fakultas_Mulai) {
+                        const fakStart = parseDateTimeMs(alat.Tanggal_Fakultas_Mulai, '00:00', false);
+                        const fakEnd = parseDateTimeMs(alat.Tanggal_Fakultas_Selesai || alat.Tanggal_Fakultas_Mulai, '23:59', true);
+                        if (startMs <= fakEnd && endMs >= fakStart) {
+                            showToast(`Gagal ACC! ${item.nama} sedang digunakan Kegiatan Fakultas pada tanggal tersebut.`, 'error');
+                            return;
+                        }
+                    } else {
+                        showToast(`Gagal ACC! ${item.nama} sedang digunakan Kegiatan Fakultas.`, 'error');
+                        return;
+                    }
+                }
+
                 const maxUnit = getMaxStokAlat(item.id);
                 let used = 0;
                 dataPeminjaman.forEach((other, oIdx) => {
