@@ -843,10 +843,10 @@
             const nowMs = Date.now(); let sedangDipinjam = 0, bookingMendatang = 0;
             dataPeminjaman.forEach(pj => {
                 const st = String(pj.status || '').trim().toLowerCase();
-                if ((st !== 'sedang dipinjam' && st !== 'menunggu konfirmasi') || !Array.isArray(pj.items)) return;
+                if (st !== 'sedang dipinjam' || !Array.isArray(pj.items)) return;
                 let q = 0; pj.items.forEach(it => { if (sameId(it.id || it.ID_Alat, idAlat)) q += (Number(it.qty) || 1); });
                 if (q <= 0) return;
-                if (st === 'sedang dipinjam') { if (nowMs >= parseDateTimeMs(pj.tanggalPinjam, pj.jamPinjam, false)) sedangDipinjam += q; else bookingMendatang += q; }
+                if (nowMs >= parseDateTimeMs(pj.tanggalPinjam, pj.jamPinjam, false)) sedangDipinjam += q;
                 else bookingMendatang += q;
             });
             return { sedangDipinjam, bookingMendatang };
@@ -954,7 +954,7 @@
                 const maxU = getMaxStokAlat(ci.id); let used = 0;
                 dataPeminjaman.forEach(pj => {
                     const st = String(pj.status || '').trim().toLowerCase();
-                    if (st !== 'sedang dipinjam' && st !== 'menunggu konfirmasi') return;
+                    if (st !== 'sedang dipinjam') return;
                     if (startMs <= parseDateTimeMs(pj.tanggalKembali || pj.tanggalPinjam, pj.jamKembali, true) && endMs >= parseDateTimeMs(pj.tanggalPinjam, pj.jamPinjam, false) && Array.isArray(pj.items)) {
                         pj.items.forEach(it => { if (sameId(it.id || it.ID_Alat, ci.id)) used += (Number(it.qty) || 1); });
                     }
