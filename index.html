@@ -160,11 +160,11 @@
         <nav class="flex-1 px-4 py-6 space-y-6">
             <div>
                 <p class="px-4 text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-2 uppercase tracking-wider">Katalog Layanan</p>
-                <a href="#" onclick="switchMenu('semua')" id="menu-semua" class="menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-blue-700 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 transition-colors"><i class="fas fa-th-large w-5 text-center"></i> Semua Katalog</a>
-                <a href="#" onclick="switchMenu('alat')" id="menu-alat" class="menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><i class="fas fa-video w-5 text-center"></i> Alat Laboratorium</a>
-                <a href="#" onclick="switchMenu('ruangan')" id="menu-ruangan" class="menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><i class="fas fa-door-open w-5 text-center"></i> Ruangan & Studio</a>
-                <a href="#" onclick="openCartModal()" id="menu-keranjang" class="menu-item flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><span class="flex items-center gap-3"><i class="fas fa-clipboard-list w-5 text-center"></i> Keranjang Peminjaman</span><span id="sidebarCartBadge" class="hidden bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full items-center justify-center shadow">0</span></a>
-                <a href="#" onclick="openGlobalScheduleModal()" id="menu-jadwal-global" class="menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><i class="fas fa-calendar-alt w-5 text-center text-blue-600 dark:text-blue-400"></i> Cek Jadwal Penggunaan</a>
+                <a href="#" onclick="switchMenu('semua', event)" id="menu-semua" class="menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-blue-700 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 transition-colors"><i class="fas fa-th-large w-5 text-center"></i> Semua Katalog</a>
+                <a href="#" onclick="switchMenu('alat', event)" id="menu-alat" class="menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><i class="fas fa-video w-5 text-center"></i> Alat Laboratorium</a>
+                <a href="#" onclick="switchMenu('ruangan', event)" id="menu-ruangan" class="menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><i class="fas fa-door-open w-5 text-center"></i> Ruangan & Studio</a>
+                <a href="#" onclick="event.preventDefault(); openCartModal();" id="menu-keranjang" class="flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><span class="flex items-center gap-3"><i class="fas fa-clipboard-list w-5 text-center"></i> Keranjang Peminjaman</span><span id="sidebarCartBadge" class="hidden bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full items-center justify-center shadow">0</span></a>
+                <a href="#" onclick="event.preventDefault(); openGlobalScheduleModal();" id="menu-jadwal-global" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1"><i class="fas fa-calendar-alt w-5 text-center text-blue-600 dark:text-blue-400"></i> Cek Jadwal Penggunaan</a>
                 <a href="https://api.whatsapp.com/send/?phone=6285158173155&text=Halo%20Admin%20Lab%20Fikomm,%20saya%20ingin%20konfirmasi%20peminjaman.&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer" onclick="closeMobileSidebar()" id="menu-hotline" class="flex items-center justify-between px-4 py-2.5 text-sm font-medium rounded-lg text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/20 transition-colors mt-1"><span class="flex items-center gap-3"><i class="fab fa-whatsapp w-5 text-center text-base"></i> Hotline Lab Fikomm</span><i class="fas fa-external-link-alt text-[10px] opacity-70"></i></a>
             </div>
             <div class="px-4">
@@ -176,9 +176,10 @@
                     </div>
                 </div>
             </div>
-            <div id="petugasMenuContainer" class="hidden">
+            <div id="petugasMenuContainer" class="hidden space-y-1">
                 <p class="px-4 text-[10px] font-bold text-red-400 mb-2 uppercase tracking-wider">Manajemen Admin</p>
-                <a href="#" onclick="openPetugasPanel()" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 dark:text-gray-300 dark:hover:bg-slate-700/50 dark:hover:text-red-400 rounded-lg transition-colors"><i class="fas fa-shield-alt w-5 text-center"></i> Panel Petugas</a>
+                <a href="#" onclick="event.preventDefault(); openPetugasPanel('tab-peminjaman');" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 dark:text-gray-300 dark:hover:bg-slate-700/50 dark:hover:text-red-400 rounded-lg transition-colors"><i class="fas fa-shield-alt w-5 text-center"></i> Panel Petugas</a>
+                <a href="#" onclick="event.preventDefault(); openPetugasPanel('tab-kalender');" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 dark:text-gray-300 dark:hover:bg-slate-700/50 dark:hover:text-blue-400 rounded-lg transition-colors"><i class="fas fa-calendar-check w-5 text-center"></i> Kalender Petugas</a>
             </div>
         </nav>
         <div class="p-4 border-t border-gray-100 dark:border-slate-700">
@@ -247,11 +248,13 @@
                         <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">No. WhatsApp *</label><input type="tel" id="inputWa" required placeholder="0812xxxx" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"></div>
                     </div>
                     <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Konsentrasi / Jurusan *</label><select id="inputProdi" required class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"><option value="">Pilih Jurusan / Konsentrasi...</option></select></div>
-                    <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Dosen Pengampu *</label><input type="text" id="inputDosen" required placeholder="Nama Dosen (Jika untuk tugas kuliah)" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"></div>
+                    <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Dosen Pengampu *</label><select id="inputDosen" required class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"><option value="">Pilih Dosen Pengampu...</option></select></div>
                     <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Tgl & Jam Pinjam *</label><div class="flex gap-1"><input type="date" id="inputTanggal" onchange="checkH3RuleWarning()" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"><input type="time" id="inputJamPinjam" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"></div></div>
-                        <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Tgl & Jam Kembali*</label><div class="flex gap-1"><input type="date" id="inputTanggalKembali" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"><input type="time" id="inputJamKembali" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"></div></div>
+                        <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Tgl & Jam Pinjam *</label><div class="flex gap-1"><input type="date" id="inputTanggal" onchange="checkH3RuleWarning(); checkScheduleRulesWarning(true);" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"><input type="time" id="inputJamPinjam" min="08:00" max="20:00" onchange="checkScheduleRulesWarning(false)" oninput="checkScheduleRulesWarning(false)" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"></div></div>
+                        <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Tgl & Jam Kembali *</label><div class="flex gap-1"><input type="date" id="inputTanggalKembali" onchange="checkScheduleRulesWarning(true)" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"><input type="time" id="inputJamKembali" min="08:00" max="20:00" onchange="checkScheduleRulesWarning(false)" oninput="checkScheduleRulesWarning(false)" required class="w-1/2 px-2 py-2 text-xs border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500"></div></div>
                     </div>
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400 -mt-2"><i class="fas fa-clock text-blue-500 mr-1"></i> Layanan pengambilan & pengembalian: <strong>Senin – Sabtu, 08:00 – 20:00 WIB</strong> (Hari Minggu tutup).</p>
+                    <div id="jadwalRuleWarning" class="hidden p-2.5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-[11px] text-red-700 dark:text-red-300 flex items-start gap-2"><i class="fas fa-ban mt-0.5 shrink-0"></i><span id="jadwalRuleWarningText">Jadwal yang dipilih di luar ketentuan layanan.</span></div>
                     <div id="h3WarningIndicator" class="hidden p-2.5 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-2"><i class="fas fa-exclamation-circle mt-0.5 shrink-0"></i><span>Tanggal pinjam kurang dari <strong>H-3 hari</strong>. Pastikan telah berkoordinasi dengan petugas lab.</span></div>
                     <div><label class="block text-xs font-semibold uppercase text-gray-500 dark:text-gray-400 mb-1">Keperluan / Mata Kuliah *</label><textarea id="inputKeperluan" required rows="2" placeholder="Sebutkan mata kuliah / acara / keperluan praktikum" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 resize-none"></textarea></div>
                     <div class="pt-2 border-t border-gray-200 dark:border-slate-600 space-y-2.5">
@@ -310,7 +313,7 @@
                 <i class="fas fa-check-circle text-5xl text-green-500 mb-2"></i>
                 <h3 class="font-black text-xl mb-1 uppercase tracking-wider text-gray-900">Tiket Peminjaman</h3>
                 <p class="text-[10px] text-gray-500 mb-6 uppercase">Menunggu Konfirmasi Petugas</p>
-                <div class="text-left text-sm space-y-2 mb-5 bg-gray-50 p-4 rounded border border-gray-100" id="receiptDetailBox"></div>
+                <div class="text-left text-sm space-y-2 mb-4 bg-gray-50 p-4 rounded border border-gray-100" id="receiptDetailBox"></div>
                 <p class="text-[10px] text-gray-400 mb-4">* Kirim konfirmasi via WhatsApp dan tunjukkan tiket ini (atau screenshot) kepada petugas Lab Fikomm.</p>
                 <a id="btnWaTiket" href="https://api.whatsapp.com/send/?phone=6285158173155&text=Halo%20Admin%20Lab%20Fikomm,%20saya%20ingin%20konfirmasi%20peminjaman.&type=phone_number&app_absent=0" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 mb-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors shadow-md flex items-center justify-center gap-2 print:hidden"><i class="fab fa-whatsapp text-base"></i> Konfirmasi via WhatsApp Lab</a>
                 <div class="flex gap-2 print:hidden">
@@ -356,7 +359,7 @@
                 <h3 class="font-bold text-lg text-white">Jadwal Tabrakan!</h3>
             </div>
             <div class="p-5 text-center">
-                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Peminjaman tidak dapat dilanjutkan karena item/ruang di bawah ini sedang digunakan kegiatan fakultas atau jadwalnya bentrok:</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Peminjaman tidak dapat dilanjutkan karena item/ruang di bawah ini sedang digunakan kegiatan fakultas atau jadwalnya sudah di-ACC untuk peminjam lain:</p>
                 <div id="clashDetails" class="text-left bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-100 dark:border-red-800/50 text-xs font-semibold text-red-600 dark:text-red-400 mb-4 whitespace-pre-wrap"></div>
                 <button onclick="document.getElementById('clashModal').classList.add('hidden');document.getElementById('clashModal').classList.remove('flex');" class="w-full py-2.5 text-sm font-bold text-white bg-gray-600 rounded-lg hover:bg-gray-700 transition-colors shadow-md">Kembali & Ubah Tanggal</button>
             </div>
@@ -442,18 +445,22 @@
     <div id="petugasPanelModal" class="fixed inset-0 bg-slate-100 dark:bg-slate-900 hidden flex-col z-[100] transition-colors duration-200">
         <header class="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 h-16 flex items-center justify-between px-6 shrink-0 shadow-sm">
             <div class="flex items-center gap-3"><div class="w-8 h-8 bg-red-100 text-red-600 rounded flex items-center justify-center"><i class="fas fa-shield-alt"></i></div><h2 class="text-lg font-bold text-gray-800 dark:text-white">Panel Administrasi Petugas</h2></div>
-            <button onclick="closePetugasPanel()" class="text-gray-500 hover:text-red-500 bg-gray-100 hover:bg-red-50 dark:bg-slate-700 dark:text-gray-300 w-8 h-8 rounded-full flex items-center justify-center transition-colors"><i class="fas fa-times"></i></button>
+            <div class="flex items-center gap-2">
+                <button onclick="manualSyncButton()" class="px-3 py-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 rounded-lg flex items-center gap-1.5 transition-colors" title="Tarik Data Terbaru"><i class="fas fa-sync-alt"></i><span class="hidden sm:inline">Refresh Data</span></button>
+                <button onclick="closePetugasPanel()" class="text-gray-500 hover:text-red-500 bg-gray-100 hover:bg-red-50 dark:bg-slate-700 dark:text-gray-300 w-8 h-8 rounded-full flex items-center justify-center transition-colors"><i class="fas fa-times"></i></button>
+            </div>
         </header>
         <div class="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 px-6 pt-3 flex gap-6 overflow-x-auto">
             <button onclick="switchAdminTab('tab-peminjaman')" id="btn-tab-peminjaman" class="admin-tab text-sm font-bold text-blue-600 border-b-2 border-blue-600 pb-3 px-2 whitespace-nowrap"><i class="fas fa-clipboard-list mr-1"></i> Data Peminjaman</button>
+            <button onclick="switchAdminTab('tab-kalender')" id="btn-tab-kalender" class="admin-tab text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border-b-2 border-transparent pb-3 px-2 whitespace-nowrap"><i class="fas fa-calendar-alt mr-1"></i> Kalender Jadwal</button>
             <button onclick="switchAdminTab('tab-stok')" id="btn-tab-stok" class="admin-tab text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border-b-2 border-transparent pb-3 px-2 whitespace-nowrap"><i class="fas fa-boxes mr-1"></i> Kelola Stok & Status</button>
             <button onclick="switchAdminTab('tab-tambah')" id="btn-tab-tambah" class="admin-tab text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border-b-2 border-transparent pb-3 px-2 whitespace-nowrap"><i class="fas fa-plus-circle mr-1"></i> Tambah Item Baru</button>
-            <button onclick="switchAdminTab('tab-jurusan')" id="btn-tab-jurusan" class="admin-tab text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border-b-2 border-transparent pb-3 px-2 whitespace-nowrap"><i class="fas fa-sliders-h mr-1"></i> Kelola Jurusan & Kategori</button>
+            <button onclick="switchAdminTab('tab-jurusan')" id="btn-tab-jurusan" class="admin-tab text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border-b-2 border-transparent pb-3 px-2 whitespace-nowrap"><i class="fas fa-sliders-h mr-1"></i> Kelola Jurusan, Kategori & Dosen</button>
             <button onclick="switchAdminTab('tab-setting')" id="btn-tab-setting" class="admin-tab text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border-b-2 border-transparent pb-3 px-2 whitespace-nowrap"><i class="fas fa-cog mr-1"></i> Setting Sheet & Cloud</button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-slate-900">
-            <!-- Tab 1 -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50 dark:bg-slate-900">
+            <!-- Tab 1: Data Peminjaman -->
             <div id="tab-peminjaman" class="admin-tab-content space-y-4">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm">
                     <h3 class="font-bold text-gray-800 dark:text-white">Riwayat & Pengembalian Peminjaman</h3>
@@ -468,7 +475,82 @@
                 </div>
             </div>
 
-            <!-- Tab 2 -->
+            <!-- Tab 2: Kalender Jadwal Petugas -->
+            <div id="tab-kalender" class="admin-tab-content hidden space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <button type="button" onclick="quickFilterAdminCal('acc')" class="text-left bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-blue-400 flex items-center justify-between transition-colors"><div><p class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase">Sudah ACC</p><p id="calStatAcc" class="text-xl font-bold text-blue-600 dark:text-blue-400 mt-0.5">0</p></div><div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fas fa-check-circle"></i></div></button>
+                    <button type="button" onclick="quickFilterAdminCal('menunggu')" class="text-left bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-orange-400 flex items-center justify-between transition-colors"><div><p class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase">Menunggu</p><p id="calStatMenunggu" class="text-xl font-bold text-orange-500 mt-0.5">0</p></div><div class="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-500 flex items-center justify-center shrink-0"><i class="fas fa-clock"></i></div></button>
+                    <button type="button" onclick="quickFilterAdminCal('selesai')" class="text-left bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-green-400 flex items-center justify-between transition-colors"><div><p class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase">Selesai</p><p id="calStatSelesai" class="text-xl font-bold text-green-600 dark:text-green-400 mt-0.5">0</p></div><div class="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 flex items-center justify-center shrink-0"><i class="fas fa-clipboard-check"></i></div></button>
+                    <button type="button" onclick="quickFilterAdminCal('ditolak')" class="text-left bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-rose-400 flex items-center justify-between transition-colors"><div><p class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase">Ditolak</p><p id="calStatDitolak" class="text-xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">0</p></div><div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"><i class="fas fa-times-circle"></i></div></button>
+                    <button type="button" onclick="quickFilterAdminCal('dibatalkan')" class="text-left bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-slate-400 flex items-center justify-between transition-colors"><div><p class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase">Dibatalkan</p><p id="calStatDibatalkan" class="text-xl font-bold text-slate-600 dark:text-slate-300 mt-0.5">0</p></div><div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"><i class="fas fa-ban"></i></div></button>
+                    <button type="button" onclick="quickFilterAdminCal('fakultas')" class="text-left bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-purple-400 flex items-center justify-between transition-colors"><div><p class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase">Fakultas</p><p id="calStatFakultas" class="text-xl font-bold text-purple-600 dark:text-purple-400 mt-0.5">0</p></div><div class="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0"><i class="fas fa-university"></i></div></button>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-xs space-y-3">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button onclick="changeAdminCalMonth(-1)" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center justify-center transition-colors"><i class="fas fa-chevron-left text-xs"></i></button>
+                            <h3 id="adminCalMonthLabel" class="font-bold text-base sm:text-lg text-gray-900 dark:text-white min-w-[170px] text-center">-</h3>
+                            <button onclick="changeAdminCalMonth(1)" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center justify-center transition-colors"><i class="fas fa-chevron-right text-xs"></i></button>
+                            <button onclick="goToAdminCalToday()" class="px-3.5 py-2 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 rounded-xl border border-blue-200 dark:border-blue-800 transition-colors">Hari Ini</button>
+                            <div class="flex bg-gray-100 dark:bg-slate-700 p-1 rounded-xl ml-auto lg:ml-2">
+                                <button id="btnCalViewGrid" onclick="setAdminCalView('grid')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs transition-all"><i class="fas fa-calendar mr-1"></i> Kalender</button>
+                                <button id="btnCalViewAgenda" onclick="setAdminCalView('agenda')" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 transition-all"><i class="fas fa-list mr-1"></i> Agenda Bulan</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <div class="relative flex-1 sm:w-56">
+                                <input type="text" id="adminCalSearch" oninput="renderAdminKalender()" placeholder="Cari peminjam / alat..." class="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                                <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+                            </div>
+                            <select id="adminCalFilter" onchange="renderAdminKalender()" class="text-xs font-semibold bg-gray-50 dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded-xl px-3 py-2 text-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                                <option value="semua" selected>Semua Status (ACC, Menunggu, Selesai, Ditolak, Dibatalkan)</option>
+                                <option value="aktif">Aktif (Sudah ACC + Menunggu + Fakultas)</option>
+                                <option value="acc">Hanya Sudah ACC (Sedang Dipinjam)</option>
+                                <option value="menunggu">Hanya Menunggu Konfirmasi</option>
+                                <option value="selesai">Hanya Selesai / Dikembalikan</option>
+                                <option value="ditolak">Hanya Ditolak</option>
+                                <option value="dibatalkan">Hanya Dibatalkan</option>
+                                <option value="fakultas">Hanya Kegiatan Fakultas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-gray-100 dark:border-slate-700 text-[11px] font-semibold">
+                        <span class="inline-flex items-center gap-1.5 text-blue-600 dark:text-blue-400"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Sudah ACC</span>
+                        <span class="inline-flex items-center gap-1.5 text-orange-500"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Menunggu ACC</span>
+                        <span class="inline-flex items-center gap-1.5 text-green-600 dark:text-green-400"><span class="w-2.5 h-2.5 rounded-full bg-green-600"></span> Selesai / Kembali</span>
+                        <span class="inline-flex items-center gap-1.5 text-purple-600 dark:text-purple-400"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Kegiatan Fakultas</span>
+                        <span class="inline-flex items-center gap-1.5 text-rose-500"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Ditolak</span>
+                        <span class="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400"><span class="w-2.5 h-2.5 rounded-full bg-gray-400"></span> Dibatalkan</span>
+                    </div>
+                </div>
+                <div id="adminCalGridView" class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-xs overflow-hidden">
+                        <div class="grid grid-cols-7 bg-gray-50 dark:bg-slate-700/50 border-b border-gray-200 dark:border-slate-700 text-center text-[11px] font-bold uppercase text-gray-500 dark:text-gray-400">
+                            <div class="py-3 text-red-500">Minggu</div>
+                            <div class="py-3">Senin</div>
+                            <div class="py-3">Selasa</div>
+                            <div class="py-3">Rabu</div>
+                            <div class="py-3">Kamis</div>
+                            <div class="py-3">Jumat</div>
+                            <div class="py-3 text-blue-500">Sabtu</div>
+                        </div>
+                        <div id="adminCalGrid" class="grid grid-cols-7 divide-x divide-y divide-gray-100 dark:divide-slate-700"></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-xs overflow-hidden flex flex-col max-h-[650px]">
+                        <div class="p-4 border-b border-gray-100 dark:border-slate-700 bg-blue-50/60 dark:bg-slate-700/40 flex items-center justify-between gap-2">
+                            <div><p class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Detail Jadwal Tanggal</p><h4 id="adminCalSelectedLabel" class="font-bold text-sm text-gray-900 dark:text-white mt-0.5">-</h4></div>
+                            <span id="adminCalSelectedCount" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white shrink-0">0 Jadwal</span>
+                        </div>
+                        <div id="adminCalDayDetail" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+                    </div>
+                </div>
+                <div id="adminCalAgendaView" class="hidden bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-xs overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-700/40 flex items-center justify-between"><h4 id="adminCalAgendaTitle" class="font-bold text-sm text-gray-800 dark:text-white">Daftar Agenda Bulan Ini</h4><span id="adminCalAgendaCount" class="text-xs font-bold text-blue-600 dark:text-blue-400">0 Jadwal</span></div>
+                    <div id="adminCalAgendaList"></div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Kelola Stok & Status -->
             <div id="tab-stok" class="admin-tab-content hidden space-y-4">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                     <div><h3 class="font-bold text-gray-800 dark:text-white">Manajemen Total Stok Fisik & Status Kondisi</h3><p class="text-xs text-gray-500 dark:text-gray-400">Angka stok di bawah adalah jumlah total unit fisik lab (tidak berubah otomatis saat ACC/Kembali).</p></div>
@@ -482,7 +564,7 @@
                 </div>
             </div>
 
-            <!-- Tab 3 -->
+            <!-- Tab 4: Tambah Item -->
             <div id="tab-tambah" class="admin-tab-content hidden">
                 <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm max-w-2xl mx-auto">
                     <h3 class="font-bold text-gray-800 dark:text-white mb-6 border-b border-gray-100 dark:border-slate-700 pb-2">Form Tambah Katalog Baru</h3>
@@ -507,9 +589,9 @@
                 </div>
             </div>
 
-            <!-- Tab 4 -->
+            <!-- Tab 5: Kelola Jurusan, Kategori & Dosen -->
             <div id="tab-jurusan" class="admin-tab-content hidden">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto">
                     <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm space-y-5 h-fit">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 dark:border-slate-700 pb-4">
                             <div><h3 class="font-bold text-gray-800 dark:text-white text-base flex items-center gap-2"><i class="fas fa-graduation-cap text-blue-600"></i> Kelola Pilihan Jurusan</h3><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Daftar konsentrasi/jurusan pada form checkout peminjaman mahasiswa.</p></div>
@@ -532,10 +614,21 @@
                         </form>
                         <div class="space-y-2.5" id="listKategoriAdmin"></div>
                     </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm space-y-5 h-fit lg:col-span-2 xl:col-span-1">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 dark:border-slate-700 pb-4">
+                            <div><h3 class="font-bold text-gray-800 dark:text-white text-base flex items-center gap-2"><i class="fas fa-chalkboard-teacher text-emerald-600"></i> Kelola Dosen Pengampu</h3><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Daftar pilihan dosen pengampu pada form checkout peminjaman.</p></div>
+                            <button onclick="resetDosenDefault()" type="button" class="px-3 py-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 rounded-lg transition-colors shrink-0 w-fit"><i class="fas fa-undo mr-1"></i> Reset Default</button>
+                        </div>
+                        <form onsubmit="event.preventDefault(); tambahDosenAdmin();" class="flex gap-2">
+                            <input type="text" id="inputNewDosen" placeholder="Ketik nama dosen baru..." required class="flex-1 px-3.5 py-2.5 text-sm border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition-colors shrink-0 flex items-center gap-1.5"><i class="fas fa-plus"></i> Tambah</button>
+                        </form>
+                        <div class="space-y-2.5" id="listDosenAdmin"></div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Tab 5 -->
+            <!-- Tab 6: Setting Sheet & Cloud -->
             <div id="tab-setting" class="admin-tab-content hidden">
                 <div class="bg-white dark:bg-slate-800 p-6 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm max-w-3xl mx-auto space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 dark:border-slate-700 pb-4">
@@ -581,7 +674,7 @@
         const getActiveScriptUrl = () => (localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_SCRIPT_URL).trim();
         const getActiveSheetId = () => (localStorage.getItem(STORAGE_KEY_SHEET_ID) || DEFAULT_SHEET_ID).trim();
 
-        const STORAGE_KEY_ALAT = 'fikomm_alat_v4', STORAGE_KEY_PINJAM = 'fikomm_pinjam_v4', STORAGE_KEY_JURUSAN = 'fikomm_jurusan_v4', STORAGE_KEY_KATEGORI = 'fikomm_kategori_v4';
+        const STORAGE_KEY_ALAT = 'fikomm_alat_v4', STORAGE_KEY_PINJAM = 'fikomm_pinjam_v4', STORAGE_KEY_JURUSAN = 'fikomm_jurusan_v4', STORAGE_KEY_KATEGORI = 'fikomm_kategori_v4', STORAGE_KEY_DOSEN = 'fikomm_dosen_v4';
         const _AUTH_KEY = 73, _AUTH_BYTES = [37, 40, 43, 47, 32, 34, 38, 36, 36, 123, 121, 123, 124];
         function checkAdminAuth(rawInput) {
             const clean = String(rawInput || '').trim();
@@ -592,6 +685,7 @@
 
         const defaultJurusan = ['Broadcasting', 'Public Relation', 'Marketing Communication', 'Ilmu Komunikasi', 'Lainnya / Umum'];
         const defaultKategori = ['Broadcasting', 'Fasilitas Ruangan', 'Optik', 'Elektronik', 'Audio', 'Lighting', 'Aksesoris', 'Gelas', 'Mesin'];
+        const defaultDosen = ['Umum / Non-Tugas Kuliah (Organisasi / Acara)'];
         const defaultAlat = [
             { ID_Alat: "BR-01", Nama_Alat: "Sony NX100 Camcorder", Kategori: "Broadcasting", Stok_Tersedia: 2, Kondisi: "Baik", Gambar_URL: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80", Spesifikasi: "Full HD, 3 Ring Lens, HDMI/SDI Out", Tanggal_Fakultas_Mulai: "", Tanggal_Fakultas_Selesai: "" },
             { ID_Alat: "BR-02", Nama_Alat: "Canon EOS M50 Mark II", Kategori: "Broadcasting", Stok_Tersedia: 3, Kondisi: "Baik", Gambar_URL: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=600&q=80", Spesifikasi: "24.1MP APS-C, 4K Video, Kit 15-45mm", Tanggal_Fakultas_Mulai: "", Tanggal_Fakultas_Selesai: "" },
@@ -601,8 +695,12 @@
             { ID_Alat: "RG-02", Nama_Alat: "Studio Radio & Podcast", Kategori: "Fasilitas Ruangan", Stok_Tersedia: 1, Kondisi: "Baik", Gambar_URL: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?auto=format&fit=crop&w=600&q=80", Spesifikasi: "4 Mic Condenser, Audio Mixer, Kedap Suara", Tanggal_Fakultas_Mulai: "", Tanggal_Fakultas_Selesai: "" }
         ];
 
-        let dataAlatLab = [], dataPeminjaman = [], dataJurusan = [], dataKategori = [], cart = [];
+        let dataAlatLab = [], dataPeminjaman = [], dataJurusan = [], dataKategori = [], dataDosen = [], cart = [];
         let pendingLoanDraft = null, currentReturnIdx = null, pendingAdminAction = null, currentMenu = 'semua', isSyncing = false;
+
+        function getTodayLocalStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        let adminCalYear = new Date().getFullYear(), adminCalMonth = new Date().getMonth(), adminCalSelectedDate = getTodayLocalStr(), adminCalView = 'grid';
+
         const sameId = (a, b) => String(a || '').trim().toUpperCase() === String(b || '').trim().toUpperCase();
 
         function normalizeInventarisItem(raw, idx) {
@@ -660,12 +758,15 @@
             if (!Array.isArray(dataJurusan) || !dataJurusan.length) dataJurusan = [...defaultJurusan];
             try { dataKategori = JSON.parse(localStorage.getItem(STORAGE_KEY_KATEGORI) || '[]'); } catch(e) { dataKategori = []; }
             if (!Array.isArray(dataKategori) || !dataKategori.length) dataKategori = [...defaultKategori];
-            renderDropdownJurusan(); renderDropdownKategori(); saveDataLocally(); renderKatalog(); updateCartBadge();
+            try { dataDosen = JSON.parse(localStorage.getItem(STORAGE_KEY_DOSEN) || '[]'); } catch(e) { dataDosen = []; }
+            if (!Array.isArray(dataDosen) || !dataDosen.length) dataDosen = [...defaultDosen];
+            renderDropdownJurusan(); renderDropdownKategori(); renderDropdownDosen(); saveDataLocally(); renderKatalog(); updateCartBadge();
             await syncWithCloud();
         }
 
         function setDefaultDateTime() {
             const now = new Date(); now.setDate(now.getDate() + 3);
+            if (now.getDay() === 0) now.setDate(now.getDate() + 1); // Geser ke Senin jika H+3 jatuh pada hari Minggu
             const dStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             const tP = document.getElementById('inputTanggal'), tK = document.getElementById('inputTanggalKembali'), jP = document.getElementById('inputJamPinjam'), jK = document.getElementById('inputJamKembali');
             if (tP && !tP.value) tP.value = dStr;
@@ -673,6 +774,7 @@
             if (jP && !jP.value) jP.value = '09:00';
             if (jK && !jK.value) jK.value = '15:00';
             checkH3RuleWarning();
+            checkScheduleRulesWarning();
         }
 
         function checkH3RuleWarning() {
@@ -682,18 +784,69 @@
             warnEl.classList.toggle('hidden', Math.round((new Date(`${tglVal}T00:00:00`) - today) / 86400000) >= 3);
         }
 
+        function isSundayDate(dateStr) {
+            const clean = normalizeDateStr(dateStr);
+            if (!clean) return false;
+            const d = new Date(`${clean}T00:00:00`);
+            return !isNaN(d.getTime()) && d.getDay() === 0;
+        }
+
+        function isWithinOperationalHours(timeStr) {
+            const clean = normalizeTimeStr(timeStr, '');
+            const m = clean.match(/^(\d{2}):(\d{2})$/);
+            if (!m) return false;
+            const totalMenit = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+            return totalMenit >= 480 && totalMenit <= 1200; // 08:00 - 20:00 WIB
+        }
+
+        function checkScheduleRulesWarning(notifySunday = false) {
+            const tP = document.getElementById('inputTanggal')?.value;
+            const tK = document.getElementById('inputTanggalKembali')?.value;
+            const jP = document.getElementById('inputJamPinjam')?.value;
+            const jK = document.getElementById('inputJamKembali')?.value;
+            const warnEl = document.getElementById('jadwalRuleWarning');
+            const warnTxt = document.getElementById('jadwalRuleWarningText');
+            if (!warnEl || !warnTxt) return;
+
+            const sundayErrors = [];
+            if (tP && isSundayDate(tP)) sundayErrors.push('tanggal pinjam');
+            if (tK && isSundayDate(tK)) sundayErrors.push('tanggal kembali');
+
+            const timeErrors = [];
+            if (jP && !isWithinOperationalHours(jP)) timeErrors.push('jam pinjam');
+            if (jK && !isWithinOperationalHours(jK)) timeErrors.push('jam kembali');
+
+            const msgs = [];
+            if (sundayErrors.length > 0) {
+                msgs.push(`Hari Minggu laboratorium tutup (${sundayErrors.join(' & ')} tidak diperbolehkan pada hari Minggu).`);
+                if (notifySunday) showToast('Hari Minggu laboratorium tutup! Pilih hari Senin – Sabtu.', 'error');
+            }
+            if (timeErrors.length > 0) {
+                msgs.push(`Jam layanan hanya pukul <strong>08:00 – 20:00 WIB</strong> (${timeErrors.join(' & ')} di luar jam operasional).`);
+            }
+
+            if (msgs.length > 0) {
+                warnTxt.innerHTML = msgs.join(' ');
+                warnEl.classList.remove('hidden');
+            } else {
+                warnEl.classList.add('hidden');
+            }
+        }
+
         function updateSyncStatus(htmlText, colorClass) {
-            const el = document.getElementById('syncStatus');
-            if (!el) return;
+            const el = document.getElementById('syncStatus'); if (!el) return;
             el.className = `cursor-pointer flex items-center text-xs font-semibold px-2.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors ${colorClass || 'text-gray-500 dark:text-gray-400'}`;
             el.innerHTML = htmlText;
         }
         function handleSyncStatusClick() {
-            if (!document.getElementById('petugasMenuContainer')?.classList.contains('hidden')) { openPetugasPanel(); switchAdminTab('tab-setting'); } else manualSyncButton();
+            if (!document.getElementById('petugasMenuContainer')?.classList.contains('hidden')) openPetugasPanel('tab-setting'); else manualSyncButton();
         }
         async function manualSyncButton() {
             const icon = document.getElementById('manualSyncIcon');
-            icon?.classList.add('fa-spin'); await syncWithCloud(); icon?.classList.remove('fa-spin');
+            icon?.classList.add('fa-spin');
+            await syncWithCloud();
+            if (!document.getElementById('petugasPanelModal')?.classList.contains('hidden')) { renderAdminPeminjaman(); renderAdminStok(); renderAdminKalender(); }
+            icon?.classList.remove('fa-spin');
         }
         async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
             const c = new AbortController(), t = setTimeout(() => c.abort(), timeoutMs);
@@ -728,7 +881,9 @@
                 if (Array.isArray(rawPinjam)) dataPeminjaman = rawPinjam.map((p, i) => normalizePeminjamanItem(p, i)).filter(Boolean);
                 if (Array.isArray(data.jurusan) && data.jurusan.length) dataJurusan = data.jurusan.map(j => typeof j === 'object' ? String(j.nama || j.Jurusan || '') : String(j)).filter(Boolean);
                 if (Array.isArray(data.kategori) && data.kategori.length) dataKategori = data.kategori.map(k => typeof k === 'object' ? String(k.nama || k.Kategori || '') : String(k)).filter(Boolean);
-                renderDropdownJurusan(); renderDropdownKategori(); saveDataLocally(); renderKatalog();
+                if (Array.isArray(data.dosen) && data.dosen.length) dataDosen = data.dosen.map(d => typeof d === 'object' ? String(d.nama || d.Dosen || '') : String(d)).filter(Boolean);
+                renderDropdownJurusan(); renderDropdownKategori(); renderDropdownDosen(); saveDataLocally(); renderKatalog();
+                if (!document.getElementById('petugasPanelModal')?.classList.contains('hidden')) { renderAdminPeminjaman(); renderAdminKalender(); }
                 updateSyncStatus('<i class="fas fa-check-circle text-green-500 mr-1.5"></i> <span>Terhubung ke Sheet</span>', 'text-green-600 dark:text-green-400');
             } catch (err) {
                 updateSyncStatus('<i class="fas fa-exclamation-triangle text-amber-500 mr-1.5"></i> <span>Mode Lokal</span>', 'text-amber-500');
@@ -747,7 +902,7 @@
         async function pushToCloud() {
             updateSyncStatus('<i class="fas fa-arrow-up text-blue-500 mr-1.5"></i> <span>Menyimpan ke Sheet...</span>', 'text-blue-500');
             try {
-                await sendPayloadToCloud({ action: 'sync_all', sheetId: getActiveSheetId(), inventaris: dataAlatLab, peminjaman: dataPeminjaman, jurusan: dataJurusan, kategori: dataKategori });
+                await sendPayloadToCloud({ action: 'sync_all', sheetId: getActiveSheetId(), inventaris: dataAlatLab, peminjaman: dataPeminjaman, jurusan: dataJurusan, kategori: dataKategori, dosen: dataDosen, dosen: dataDosen });
                 updateSyncStatus('<i class="fas fa-check-circle text-green-500 mr-1.5"></i> <span>Tersimpan di Sheet</span>', 'text-green-600 dark:text-green-400');
                 return true;
             } catch (err) {
@@ -761,6 +916,7 @@
             localStorage.setItem(STORAGE_KEY_PINJAM, JSON.stringify(dataPeminjaman));
             localStorage.setItem(STORAGE_KEY_JURUSAN, JSON.stringify(dataJurusan));
             localStorage.setItem(STORAGE_KEY_KATEGORI, JSON.stringify(dataKategori));
+            localStorage.setItem(STORAGE_KEY_DOSEN, JSON.stringify(dataDosen));
             const m = document.getElementById('stat-total-macam'), u = document.getElementById('stat-total-unit');
             if (m) m.textContent = dataAlatLab.length;
             if (u) u.textContent = dataAlatLab.reduce((a, i) => a + (Number(i.Stok_Tersedia) || 0), 0);
@@ -826,9 +982,35 @@
         function resetKategoriDefault() { dataKategori = [...defaultKategori]; renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); saveDataLocally(); pushToCloud(); showToast('Daftar kategori dikembalikan ke default.', 'info'); }
         function ubahKategoriAdmin(idx, val) { if (!dataAlatLab[idx]) return; dataAlatLab[idx].Kategori = val; saveDataLocally(); pushToCloud(); renderKatalog(); showToast(`Kategori ${dataAlatLab[idx].Nama_Alat} diubah ke ${val}`, 'success'); }
 
-        // ======= TANGGAL, JAM & STOK REAL-TIME =======
+        function renderDropdownDosen() {
+            const el = document.getElementById('inputDosen'); if (!el) return;
+            const cur = el.value; el.innerHTML = '<option value="">Pilih Dosen Pengampu...</option>';
+            dataDosen.forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; if (d === cur) o.selected = true; el.appendChild(o); });
+        }
+        function renderAdminDosen() {
+            const c = document.getElementById('listDosenAdmin'); if (!c) return;
+            c.innerHTML = dataDosen.length ? dataDosen.map((dsn, idx) => `<div class="flex items-center justify-between gap-2 p-3 bg-gray-50 dark:bg-slate-700/40 border border-gray-200 dark:border-slate-700 rounded-xl"><div class="flex items-center gap-2.5 flex-1"><span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span><input type="text" id="editDosenInput_${idx}" value="${dsn.replace(/"/g, '&quot;')}" class="flex-1 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs font-semibold text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="simpanEditDosen(${idx})" class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold rounded-lg transition-colors"><i class="fas fa-check mr-1"></i> Simpan</button><button onclick="hapusDosenAdmin(${idx})" class="px-2.5 py-1.5 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-[11px] font-bold rounded-lg transition-colors"><i class="fas fa-trash"></i></button></div></div>`).join('') : '<p class="text-xs text-gray-400 text-center py-4">Belum ada pilihan dosen pengampu.</p>';
+        }
+        function tambahDosenAdmin() {
+            const inp = document.getElementById('inputNewDosen'), v = (inp?.value || '').trim(); if (!v) return;
+            if (dataDosen.some(d => d.toLowerCase() === v.toLowerCase())) return showToast('Nama dosen sudah ada!', 'error');
+            dataDosen.push(v); inp.value = ''; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast(`Dosen "${v}" ditambahkan!`, 'success');
+        }
+        function simpanEditDosen(idx) {
+            const v = (document.getElementById(`editDosenInput_${idx}`)?.value || '').trim(); if (!v) return showToast('Nama dosen tidak boleh kosong!', 'error');
+            dataDosen[idx] = v; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast(`Nama dosen diperbarui menjadi "${v}"!`, 'success');
+        }
+        function hapusDosenAdmin(idx) {
+            if (dataDosen.length <= 1) return showToast('Minimal sisakan 1 pilihan dosen!', 'error');
+            const h = dataDosen.splice(idx, 1)[0]; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast(`Dosen "${h}" dihapus.`, 'info');
+        }
+        function resetDosenDefault() { dataDosen = [...defaultDosen]; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast('Daftar dosen dikembalikan ke default.', 'info'); }
+
+        // ======= TANGGAL, JAM & STOK REAL-TIME (HANYA YANG SUDAH ACC) =======
         function normalizeDateStr(r) {
             if (!r) return ''; const s = String(r).trim().replace(/^'/, ''); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+            if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
             const d = new Date(s); return !isNaN(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : s;
         }
         function normalizeTimeStr(r, fb = '00:00') {
@@ -864,11 +1046,22 @@
             return { sedangDipinjam, bookingMendatang };
         }
 
-        function switchMenu(menu) {
+        function switchMenu(menu, e) {
+            if (e) e.preventDefault();
             currentMenu = menu;
-            document.querySelectorAll('.menu-item').forEach(el => el.className = 'menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-700/50 transition-colors mt-1');
-            const act = document.getElementById(`menu-${menu}`);
-            if (act) act.className = 'menu-item flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-lg text-blue-700 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 transition-colors';
+            ['semua', 'alat', 'ruangan'].forEach(m => {
+                const el = document.getElementById(`menu-${m}`);
+                if (!el) return;
+                const isAct = m === menu;
+                el.classList.toggle('text-blue-700', isAct);
+                el.classList.toggle('bg-blue-50', isAct);
+                el.classList.toggle('dark:bg-blue-900/30', isAct);
+                el.classList.toggle('dark:text-blue-400', isAct);
+                el.classList.toggle('text-gray-600', !isAct);
+                el.classList.toggle('hover:bg-gray-50', !isAct);
+                el.classList.toggle('dark:text-gray-300', !isAct);
+                el.classList.toggle('dark:hover:bg-slate-700/50', !isAct);
+            });
             const t = document.getElementById('mainTitle');
             if (t) t.textContent = menu === 'alat' ? 'Peminjaman Alat Laboratorium' : menu === 'ruangan' ? 'Peminjaman Ruangan & Studio' : 'Semua Katalog Inventaris';
             closeMobileSidebar(); renderKatalog();
@@ -911,7 +1104,8 @@
                 else showToast(`Batas maksimal unit lab untuk item ini adalah ${maxK} unit.`, 'info');
             } else {
                 cart.push({ id: alat.ID_Alat, nama: alat.Nama_Alat, kategori: alat.Kategori, qty: 1 });
-                showToast((Math.max(0, maxK - sedangDipinjam) <= 0 || alat.Kondisi === 'Digunakan Kegiatan Fakultas' || alat.Kondisi === 'Dipinjam') ? `${alat.Nama_Alat} masuk daftar booking. Pilih tanggal lain yang tidak bentrok.` : `${alat.Nama_Alat} ditambahkan ke keranjang!`, (Math.max(0, maxK - sedangDipinjam) <= 0 || alat.Kondisi === 'Digunakan Kegiatan Fakultas') ? 'info' : 'success');
+                const isBooking = Math.max(0, maxK - sedangDipinjam) <= 0 || alat.Kondisi === 'Digunakan Kegiatan Fakultas' || alat.Kondisi === 'Dipinjam';
+                showToast(isBooking ? `${alat.Nama_Alat} masuk daftar booking. Pilih tanggal lain yang tidak bentrok.` : `${alat.Nama_Alat} ditambahkan ke keranjang!`, isBooking ? 'info' : 'success');
             }
             updateCartBadge(); renderCartItems();
         }
@@ -921,7 +1115,7 @@
             const ft = document.getElementById('floatingCartText'); if (ft) ft.textContent = `${tq} Unit Dipilih`;
             ['sidebarCartBadge', 'floatingCartBadge'].forEach(id => { const el = document.getElementById(id); if (!el) return; el.textContent = tq; el.classList.toggle('hidden', tq === 0); el.classList.toggle('flex', tq > 0); });
         }
-        function openCartModal() { closeMobileSidebar(); renderCartItems(); checkH3RuleWarning(); const m = document.getElementById('cartModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function openCartModal() { closeMobileSidebar(); renderCartItems(); checkH3RuleWarning(); checkScheduleRulesWarning(false); const m = document.getElementById('cartModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
         function closeCartModal() { const m = document.getElementById('cartModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function renderCartItems() {
             const c = document.getElementById('cartItemsContainer'); if (!c) return;
@@ -948,6 +1142,13 @@
             const tanggalPinjam = document.getElementById('inputTanggal')?.value, jamPinjam = document.getElementById('inputJamPinjam')?.value, tanggalKembali = document.getElementById('inputTanggalKembali')?.value, jamKembali = document.getElementById('inputJamKembali')?.value, keperluan = document.getElementById('inputKeperluan')?.value.trim();
             if (!nama || !nim || !wa || !prodi || !dosen || !tanggalPinjam || !jamPinjam || !tanggalKembali || !jamKembali || !keperluan) return showToast('Harap lengkapi seluruh kolom identitas dan tanggal peminjaman!', 'error');
             if (!document.getElementById('checkH3')?.checked || !document.getElementById('checkSyarat')?.checked) return showToast('Harap centang kedua ketentuan H-3 & Syarat Peminjaman!', 'error');
+
+            // Tolak hari Minggu & jam di luar 08:00 - 20:00 WIB
+            if (isSundayDate(tanggalPinjam)) { checkScheduleRulesWarning(false); return showToast('Pengambilan/peminjaman tidak dilayani pada hari Minggu (Lab tutup)!', 'error'); }
+            if (isSundayDate(tanggalKembali)) { checkScheduleRulesWarning(false); return showToast('Pengembalian alat/ruang tidak dilayani pada hari Minggu (Lab tutup)!', 'error'); }
+            if (!isWithinOperationalHours(jamPinjam)) { checkScheduleRulesWarning(false); return showToast('Jam pengambilan/peminjaman hanya diperbolehkan pukul 08:00 - 20:00 WIB!', 'error'); }
+            if (!isWithinOperationalHours(jamKembali)) { checkScheduleRulesWarning(false); return showToast('Jam pengembalian hanya diperbolehkan pukul 08:00 - 20:00 WIB!', 'error'); }
+
             const startMs = parseDateTimeMs(tanggalPinjam, jamPinjam, false), endMs = parseDateTimeMs(tanggalKembali, jamKembali, true);
             if (endMs < startMs) return showToast('Waktu kembali tidak boleh lebih awal dari waktu pinjam!', 'error');
 
@@ -965,8 +1166,7 @@
                 }
                 const maxU = getMaxStokAlat(ci.id); let used = 0;
                 dataPeminjaman.forEach(pj => {
-                    const st = String(pj.status || '').trim().toLowerCase();
-                    if (st !== 'sedang dipinjam') return;
+                    if (String(pj.status || '').trim().toLowerCase() !== 'sedang dipinjam') return;
                     if (startMs <= parseDateTimeMs(pj.tanggalKembali || pj.tanggalPinjam, pj.jamKembali, true) && endMs >= parseDateTimeMs(pj.tanggalPinjam, pj.jamPinjam, false) && Array.isArray(pj.items)) {
                         pj.items.forEach(it => { if (sameId(it.id || it.ID_Alat, ci.id)) used += (Number(it.qty) || 1); });
                     }
@@ -1032,7 +1232,7 @@
             if (!terkait.length && !hasFak) c.innerHTML = '<div class="text-center py-8 text-gray-400"><i class="fas fa-calendar-check text-3xl mb-2 text-green-500"></i><p class="text-xs">Belum ada jadwal peminjaman aktif pada item ini.</p></div>';
             else terkait.forEach(pj => {
                 const itObj = pj.items.find(it => sameId(it.id || it.ID_Alat, idAlat)), acc = pj.status === 'Sedang Dipinjam';
-                c.insertAdjacentHTML('beforeend', `<div class="p-3 mb-2.5 rounded-xl border ${acc ? 'bg-blue-50/60 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800' : 'bg-amber-50/60 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800'}"><div class="flex justify-between items-center mb-1"><span class="text-xs font-bold text-gray-800 dark:text-white">${pj.nama} (${pj.prodi || '-'})</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${acc ? 'bg-blue-600 text-white' : 'bg-amber-500 text-white'}">${acc ? 'Sudah Di-ACC' : 'Menunggu ACC'}</span></div><p class="text-xs text-blue-600 dark:text-blue-400 font-semibold"><i class="fas fa-clock mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</p><p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Jumlah: <strong>${itObj ? itObj.qty : 1} Unit</strong></p></div>`);
+                c.insertAdjacentHTML('beforeend', `<div class="p-3 mb-2.5 rounded-xl border ${acc ? 'bg-blue-50/60 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800' : 'bg-amber-50/60 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800'}"><div class="flex justify-between items-center mb-1"><span class="text-xs font-bold text-gray-800 dark:text-white">${pj.nama} (${pj.prodi || '-'})</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${acc ? 'bg-blue-600 text-white' : 'bg-amber-500 text-white'}">${acc ? 'Sudah Di-ACC (Terkunci)' : 'Menunggu ACC (Belum Terkunci)'}</span></div><p class="text-xs text-blue-600 dark:text-blue-400 font-semibold"><i class="fas fa-clock mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</p><p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Jumlah: <strong>${itObj ? itObj.qty : 1} Unit</strong></p></div>`);
             });
             const m = document.getElementById('jadwalModal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
@@ -1060,7 +1260,7 @@
                 document.getElementById('petugasMenuContainer').classList.remove('hidden');
                 document.getElementById('btn-login-petugas').classList.add('hidden');
                 document.getElementById('btn-logout-petugas').classList.remove('hidden');
-                openPetugasPanel(); showToast('Berhasil masuk ke Mode Petugas!', 'success');
+                openPetugasPanel('tab-peminjaman'); showToast('Berhasil masuk ke Mode Petugas!', 'success');
             } else document.getElementById('loginError').classList.remove('hidden');
         }
         function logoutPetugas() {
@@ -1069,7 +1269,12 @@
             document.getElementById('btn-logout-petugas').classList.add('hidden');
             closePetugasPanel(); showToast('Anda telah keluar dari Mode Petugas.', 'info');
         }
-        function openPetugasPanel() { closeMobileSidebar(); renderAdminPeminjaman(); renderAdminStok(); renderAdminJurusan(); renderAdminKategori(); prepareTambahAlatForm(); const m = document.getElementById('petugasPanelModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function openPetugasPanel(initialTab = 'tab-peminjaman') {
+            closeMobileSidebar();
+            renderAdminPeminjaman(); renderAdminStok(); renderAdminJurusan(); renderAdminKategori(); renderAdminDosen(); prepareTambahAlatForm();
+            const m = document.getElementById('petugasPanelModal'); m.classList.remove('hidden'); m.classList.add('flex');
+            switchAdminTab(initialTab);
+        }
         function closePetugasPanel() { const m = document.getElementById('petugasPanelModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function switchAdminTab(tabId) {
             document.querySelectorAll('.admin-tab-content').forEach(e => e.classList.add('hidden'));
@@ -1077,9 +1282,10 @@
             document.querySelectorAll('.admin-tab').forEach(b => b.className = 'admin-tab text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border-b-2 border-transparent pb-3 px-2 whitespace-nowrap');
             const act = document.getElementById(`btn-${tabId}`); if (act) act.className = 'admin-tab text-sm font-bold text-blue-600 border-b-2 border-blue-600 pb-3 px-2 whitespace-nowrap';
             if (tabId === 'tab-peminjaman') renderAdminPeminjaman();
+            if (tabId === 'tab-kalender') renderAdminKalender();
             if (tabId === 'tab-stok') renderAdminStok();
             if (tabId === 'tab-tambah') prepareTambahAlatForm();
-            if (tabId === 'tab-jurusan') { renderAdminJurusan(); renderAdminKategori(); }
+            if (tabId === 'tab-jurusan') { renderAdminJurusan(); renderAdminKategori(); renderAdminDosen(); }
             if (tabId === 'tab-setting') loadSheetSettingsToForm();
         }
 
@@ -1100,7 +1306,7 @@
                 else throw new Error('Err');
             } catch (e) { b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 shrink-0 w-fit'; b.innerHTML = '<i class="fas fa-times-circle mr-1"></i> Gagal Terhubung'; showToast('Gagal terhubung ke Sheet.', 'error'); }
         }
-        async function forcePullFromSheet() { await syncWithCloud(); renderAdminPeminjaman(); renderAdminStok(); renderAdminJurusan(); renderAdminKategori(); showToast('Data berhasil ditarik dari Sheet!', 'success'); }
+        async function forcePullFromSheet() { await syncWithCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderAdminStok(); renderAdminJurusan(); renderAdminKategori(); renderAdminDosen(); showToast('Data berhasil ditarik dari Sheet!', 'success'); }
         async function forcePushToSheet() { const ok = await pushToCloud(); showToast(ok ? 'Data berhasil dikirim ke Sheet!' : 'Gagal mengirim ke Sheet!', ok ? 'success' : 'error'); }
         function exportBackupJson() {
             const url = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), inventaris: dataAlatLab, peminjaman: dataPeminjaman, jurusan: dataJurusan, kategori: dataKategori }, null, 2)], { type: 'application/json' }));
@@ -1124,7 +1330,7 @@
                 btn.className = 'flex-1 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow'; btn.innerHTML = '<i class="fas fa-check mr-1"></i> Ya, Setujui / ACC';
             } else if (type === 'tolak') {
                 header.className = 'bg-rose-600 p-5 text-center text-white'; iconBox.className = 'w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-2 text-rose-600 text-xl shadow-lg'; icon.className = 'fas fa-times-circle';
-                title.textContent = 'Konfirmasi Tolak Peminjaman'; subtitle.textContent = 'Pengajuan akan diubah menjadi Ditolak'; msg.textContent = 'Apakah Anda yakin ingin menolak pengajuan peminjaman berikut? Slot jadwal alat/ruangan akan otomatis kembali tersedia.';
+                title.textContent = 'Konfirmasi Tolak Peminjaman'; subtitle.textContent = 'Pengajuan akan diubah menjadi Ditolak'; msg.textContent = 'Apakah Anda yakin ingin menolak pengajuan peminjaman berikut?';
                 reasonLabel.textContent = 'Alasan Penolakan (Opsional)'; reasonInput.placeholder = 'Contoh: Alat diprioritaskan untuk praktikum / Pengajuan mendadak'; reasonWrap.classList.remove('hidden');
                 btn.className = 'flex-1 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors shadow'; btn.innerHTML = '<i class="fas fa-times mr-1"></i> Ya, Tolak Pengajuan';
             } else if (type === 'batal_acc') {
@@ -1182,6 +1388,7 @@
                 return `<tr class="hover:bg-gray-50/50 dark:hover:bg-slate-700/30"><td class="py-3 px-4 align-top">${ajuan}<div class="font-bold text-xs text-gray-800 dark:text-white mb-1"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</div><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${bc}">${pj.status}</span></td><td class="py-3 px-4 align-top"><div class="font-bold text-gray-900 dark:text-white">${pj.nama}</div><div class="text-xs text-gray-500">NIM: ${pj.nim || '-'} | WA: ${pj.wa || '-'}</div><div class="mt-1"><select onchange="ubahJurusanPeminjamAdmin(${idx}, this.value)" class="text-[11px] font-semibold bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-slate-600 rounded px-2 py-0.5">${opsiJur}</select></div><div class="text-[11px] text-gray-400 mt-1">Dosen: ${pj.dosen || '-'} | Keperluan: ${pj.keperluan || '-'}</div></td><td class="py-3 px-4 align-top">${itemsHtml}${catHtml}</td><td class="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap">${act} ${waL} <button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus Data"><i class="fas fa-trash"></i></button></td></tr>`;
             }).join('');
             document.getElementById('stat-menunggu').textContent = cM; document.getElementById('stat-dipinjam').textContent = cD; document.getElementById('stat-selesai').textContent = cS;
+            if (!document.getElementById('tab-kalender')?.classList.contains('hidden')) renderAdminKalender();
         }
 
         function accPeminjaman(idx) {
@@ -1243,6 +1450,134 @@
             saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminStok(); renderKatalog(); showToast('Data peminjaman dihapus.', 'info');
         }
 
+        // ======= KALENDER JADWAL PETUGAS =======
+        function getStatusCategory(rawStatus) {
+            const st = String(rawStatus || 'Menunggu Konfirmasi').trim().toLowerCase();
+            if (st === 'sedang dipinjam' || st === 'acc' || st === 'disetujui' || st === 'sudah di-acc' || st === 'sudah acc') return 'acc';
+            if (st === 'dikembalikan' || st === 'selesai' || st === 'kembali') return 'selesai';
+            if (st === 'ditolak' || st === 'tolak') return 'ditolak';
+            if (st === 'dibatalkan' || st === 'batal') return 'dibatalkan';
+            return 'menunggu';
+        }
+        function quickFilterAdminCal(cat) {
+            const sel = document.getElementById('adminCalFilter');
+            if (!sel) return;
+            sel.value = (sel.value === cat) ? 'semua' : cat;
+            renderAdminKalender();
+        }
+        function changeAdminCalMonth(d) { adminCalMonth += d; if (adminCalMonth < 0) { adminCalMonth = 11; adminCalYear--; } else if (adminCalMonth > 11) { adminCalMonth = 0; adminCalYear++; } renderAdminKalender(); }
+        function goToAdminCalToday() { const n = new Date(); adminCalYear = n.getFullYear(); adminCalMonth = n.getMonth(); adminCalSelectedDate = getTodayLocalStr(); renderAdminKalender(); }
+        function selectAdminCalDate(dStr) { adminCalSelectedDate = dStr; renderAdminKalender(); }
+        function setAdminCalView(mode) {
+            adminCalView = mode; const isGrid = mode === 'grid';
+            document.getElementById('adminCalGridView')?.classList.toggle('hidden', !isGrid);
+            document.getElementById('adminCalAgendaView')?.classList.toggle('hidden', isGrid);
+            const bg = document.getElementById('btnCalViewGrid'), ba = document.getElementById('btnCalViewAgenda');
+            if (bg) bg.className = isGrid ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs transition-all' : 'px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 transition-all';
+            if (ba) ba.className = !isGrid ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs transition-all' : 'px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 transition-all';
+        }
+        function getAdminCalFilteredEvents() {
+            const filter = document.getElementById('adminCalFilter')?.value || 'semua', kw = (document.getElementById('adminCalSearch')?.value || '').trim().toLowerCase(), list = [];
+            if (['semua', 'aktif', 'acc', 'fakultas'].includes(filter)) {
+                dataAlatLab.forEach(a => {
+                    if (a.Kondisi !== 'Digunakan Kegiatan Fakultas' || !a.Tanggal_Fakultas_Mulai) return;
+                    const s = normalizeDateStr(a.Tanggal_Fakultas_Mulai), e = normalizeDateStr(a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Mulai);
+                    if (kw && !a.Nama_Alat.toLowerCase().includes(kw) && !a.ID_Alat.toLowerCase().includes(kw) && !'fakultas'.includes(kw)) return;
+                    list.push({ type: 'fakultas', cat: 'fakultas', status: 'Kegiatan Fakultas', start: s, end: e >= s ? e : s, title: a.Nama_Alat, alat: a });
+                });
+            }
+            if (filter !== 'fakultas') {
+                dataPeminjaman.forEach((pj, idx) => {
+                    const st = pj.status || 'Menunggu Konfirmasi';
+                    const cat = getStatusCategory(st);
+                    if (filter === 'acc' && cat !== 'acc') return;
+                    if (filter === 'aktif' && cat !== 'acc' && cat !== 'menunggu') return;
+                    if (filter === 'menunggu' && cat !== 'menunggu') return;
+                    if (filter === 'selesai' && cat !== 'selesai') return;
+                    if (filter === 'ditolak' && cat !== 'ditolak') return;
+                    if (filter === 'dibatalkan' && cat !== 'dibatalkan') return;
+                    const itTxt = Array.isArray(pj.items) ? pj.items.map(i => i.nama || '').join(' ').toLowerCase() : '';
+                    if (kw && !(pj.nama || '').toLowerCase().includes(kw) && !(pj.nim || '').toLowerCase().includes(kw) && !(pj.prodi || '').toLowerCase().includes(kw) && !(pj.keperluan || '').toLowerCase().includes(kw) && !itTxt.includes(kw)) return;
+                    const s = normalizeDateStr(pj.tanggalPinjam), e = normalizeDateStr(pj.tanggalKembali || pj.tanggalPinjam);
+                    if (!s) return;
+                    list.push({ type: 'pinjam', cat, status: st, start: s, end: e >= s ? e : s, title: pj.nama, pj, idx });
+                });
+            }
+            return list;
+        }
+        function getAdminCalStyle(ev) {
+            if (ev.type === 'fakultas' || ev.cat === 'fakultas') return { chip: 'bg-purple-600 text-white', badge: 'bg-purple-600 text-white', border: 'border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-900/20', tag: 'Fak' };
+            if (ev.cat === 'acc') return { chip: 'bg-blue-600 text-white', badge: 'bg-blue-600 text-white', border: 'border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20', tag: 'ACC' };
+            if (ev.cat === 'menunggu') return { chip: 'bg-orange-500 text-white', badge: 'bg-orange-500 text-white', border: 'border-orange-200 dark:border-orange-800 bg-orange-50/50 dark:bg-orange-900/20', tag: 'Menunggu' };
+            if (ev.cat === 'selesai') return { chip: 'bg-green-600 text-white', badge: 'bg-green-600 text-white', border: 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/20', tag: 'Selesai' };
+            if (ev.cat === 'ditolak') return { chip: 'bg-rose-600 text-white', badge: 'bg-rose-600 text-white', border: 'border-rose-200 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-900/20', tag: 'Ditolak' };
+            return { chip: 'bg-slate-500 text-white', badge: 'bg-slate-500 text-white', border: 'border-gray-200 dark:border-slate-700 bg-gray-100/70 dark:bg-slate-700/40', tag: 'Batal' };
+        }
+        function renderAdminCalCard(ev) {
+            const st = getAdminCalStyle(ev);
+            if (ev.type === 'fakultas') {
+                const a = ev.alat, tM = formatReadableDate(a.Tanggal_Fakultas_Mulai), tS = a.Tanggal_Fakultas_Selesai ? formatReadableDate(a.Tanggal_Fakultas_Selesai) : tM;
+                return `<div class="p-3.5 rounded-xl border ${st.border} space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-purple-900 dark:text-purple-200"><i class="fas fa-university mr-1"></i> Kegiatan Fakultas</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.badge}">Prioritas</span></div><p class="text-xs font-bold text-gray-900 dark:text-white">${a.Nama_Alat} (${a.ID_Alat})</p><p class="text-[11px] font-semibold text-purple-700 dark:text-purple-300"><i class="fas fa-calendar-day mr-1"></i> ${tM === tS ? tM : `${tM} s/d ${tS}`}</p></div>`;
+            }
+            const pj = ev.pj, idx = ev.idx;
+            const itemsHtml = Array.isArray(pj.items) && pj.items.length ? pj.items.map(i => `<div>• <strong>${i.nama}</strong> (${i.qty || 1} unit)</div>`).join('') : '-';
+            const waNum = formatWaNumber(pj.wa), waBtn = waNum ? `<a href="https://api.whatsapp.com/send/?phone=${waNum}&text=${encodeURIComponent('Halo ' + pj.nama + ', terkait peminjaman Lab Fikomm (' + pj.idPinjam + ')...')}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs transition-colors inline-flex items-center" title="Chat WA Peminjam"><i class="fab fa-whatsapp"></i></a>` : '';
+            const catHtml = pj.catatanKembali ? `<p class="text-[11px] text-gray-600 dark:text-gray-300 bg-white/80 dark:bg-slate-800/80 p-2 rounded-lg border border-gray-200 dark:border-slate-600"><strong>Keterangan:</strong> ${pj.catatanKembali}</p>` : '';
+            let actions = '';
+            if (ev.cat === 'menunggu') actions = `<button onclick="openAdminConfirmModal('acc', ${idx})" class="flex-1 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded-lg transition-colors"><i class="fas fa-check mr-1"></i> ACC</button><button onclick="openAdminConfirmModal('tolak', ${idx})" class="flex-1 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-[11px] font-bold rounded-lg transition-colors">Tolak</button>`;
+            else if (ev.cat === 'acc') actions = `<button onclick="openReturnModal(${idx})" class="flex-1 py-1.5 bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold rounded-lg transition-colors"><i class="fas fa-undo mr-1"></i> Kembali</button><button onclick="openAdminConfirmModal('batal_acc', ${idx})" class="flex-1 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-[11px] font-bold rounded-lg transition-colors">Batal ACC</button>`;
+            return `<div class="p-3.5 rounded-xl border ${st.border} space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-gray-900 dark:text-white">${pj.nama}</p><p class="text-[11px] text-gray-500 dark:text-gray-400">${pj.nim || '-'} • ${pj.prodi || '-'}</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${st.badge}">${pj.status}</span></div><p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400"><i class="fas fa-clock mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</p><div class="text-[11px] text-gray-700 dark:text-gray-200 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-gray-100 dark:border-slate-700 space-y-0.5">${itemsHtml}</div><div class="text-[11px] text-gray-500 dark:text-gray-400 space-y-0.5"><p><strong>Dosen:</strong> ${pj.dosen || '-'} | <strong>ID:</strong> <span class="font-mono">${pj.idPinjam}</span></p><p><strong>Keperluan:</strong> ${pj.keperluan || '-'}</p></div>${catHtml}<div class="flex items-center gap-1.5 pt-1">${actions}${waBtn}<button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus"><i class="fas fa-trash"></i></button></div></div>`;
+        }
+        function renderAdminKalender() {
+            const grid = document.getElementById('adminCalGrid'), label = document.getElementById('adminCalMonthLabel'); if (!grid || !label) return;
+            const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            label.textContent = `${namaBulan[adminCalMonth]} ${adminCalYear}`;
+            const at = document.getElementById('adminCalAgendaTitle'); if (at) at.textContent = `Daftar Agenda — ${namaBulan[adminCalMonth]} ${adminCalYear}`;
+
+            const daysInMonth = new Date(adminCalYear, adminCalMonth + 1, 0).getDate();
+            const mStart = `${adminCalYear}-${String(adminCalMonth + 1).padStart(2, '0')}-01`, mEnd = `${adminCalYear}-${String(adminCalMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+            let cAcc = 0, cMen = 0, cSel = 0, cTol = 0, cBat = 0, cFak = 0;
+            dataPeminjaman.forEach(pj => {
+                const s = normalizeDateStr(pj.tanggalPinjam), e = normalizeDateStr(pj.tanggalKembali || pj.tanggalPinjam);
+                if (!s || e < mStart || s > mEnd) return;
+                const cat = getStatusCategory(pj.status);
+                if (cat === 'acc') cAcc++;
+                else if (cat === 'menunggu') cMen++;
+                else if (cat === 'selesai') cSel++;
+                else if (cat === 'ditolak') cTol++;
+                else if (cat === 'dibatalkan') cBat++;
+            });
+            dataAlatLab.forEach(a => { if (a.Kondisi !== 'Digunakan Kegiatan Fakultas' || !a.Tanggal_Fakultas_Mulai) return; const s = normalizeDateStr(a.Tanggal_Fakultas_Mulai), e = normalizeDateStr(a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Mulai); if (e >= mStart && s <= mEnd) cFak++; });
+            document.getElementById('calStatAcc').textContent = cAcc;
+            document.getElementById('calStatMenunggu').textContent = cMen;
+            document.getElementById('calStatSelesai').textContent = cSel;
+            document.getElementById('calStatDitolak').textContent = cTol;
+            document.getElementById('calStatDibatalkan').textContent = cBat;
+            document.getElementById('calStatFakultas').textContent = cFak;
+
+            const events = getAdminCalFilteredEvents(), firstDay = new Date(adminCalYear, adminCalMonth, 1).getDay(), todayStr = getTodayLocalStr();
+            let html = '';
+            for (let i = 0; i < firstDay; i++) html += '<div class="min-h-[88px] sm:min-h-[108px] bg-gray-50/60 dark:bg-slate-900/40"></div>';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dStr = `${adminCalYear}-${String(adminCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`, dayEvs = events.filter(ev => dStr >= ev.start && dStr <= ev.end);
+                const chips = dayEvs.slice(0, 4).map(ev => `<div class="${getAdminCalStyle(ev).chip} text-[9px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded truncate leading-tight" title="${ev.title} — ${ev.status}">${ev.title}</div>`).join('');
+                const more = dayEvs.length > 4 ? `<div class="text-[9px] font-bold text-gray-500 dark:text-gray-400 px-1">+${dayEvs.length - 4} lainnya</div>` : '';
+                html += `<div onclick="selectAdminCalDate('${dStr}')" class="min-h-[88px] sm:min-h-[108px] p-1.5 cursor-pointer transition-colors flex flex-col gap-1 ${dStr === adminCalSelectedDate ? 'bg-blue-50 dark:bg-blue-900/30 ring-2 ring-inset ring-blue-500' : 'hover:bg-gray-50 dark:hover:bg-slate-700/40'}"><div class="flex items-center justify-between"><span class="text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${dStr === todayStr ? 'bg-blue-600 text-white shadow-xs' : 'text-gray-700 dark:text-gray-200'}">${day}</span>${dayEvs.length ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-gray-300">${dayEvs.length}</span>` : ''}</div><div class="space-y-0.5 overflow-hidden">${chips}${more}</div></div>`;
+            }
+            const rem = (firstDay + daysInMonth) % 7; if (rem !== 0) for (let i = 0; i < 7 - rem; i++) html += '<div class="min-h-[88px] sm:min-h-[108px] bg-gray-50/60 dark:bg-slate-900/40"></div>';
+            grid.innerHTML = html;
+
+            const dObj = new Date(`${adminCalSelectedDate}T00:00:00`), namaHari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+            document.getElementById('adminCalSelectedLabel').textContent = `${!isNaN(dObj.getTime()) ? namaHari[dObj.getDay()] + ', ' : ''}${formatReadableDate(adminCalSelectedDate)}`;
+            const selEvs = events.filter(ev => adminCalSelectedDate >= ev.start && adminCalSelectedDate <= ev.end);
+            document.getElementById('adminCalSelectedCount').textContent = `${selEvs.length} Jadwal`;
+            document.getElementById('adminCalDayDetail').innerHTML = selEvs.length ? selEvs.map(renderAdminCalCard).join('') : '<div class="text-center py-12 text-gray-400"><i class="fas fa-calendar-check text-3xl mb-2 text-green-500"></i><p class="text-xs">Tidak ada jadwal peminjaman pada tanggal ini.</p></div>';
+
+            const mEvs = events.filter(ev => ev.end >= mStart && ev.start <= mEnd).sort((a, b) => a.start.localeCompare(b.start));
+            document.getElementById('adminCalAgendaCount').textContent = `${mEvs.length} Jadwal`;
+            document.getElementById('adminCalAgendaList').innerHTML = mEvs.length ? `<div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">${mEvs.map(renderAdminCalCard).join('')}</div>` : '<div class="text-center py-14 text-gray-400"><i class="fas fa-calendar-times text-3xl mb-2"></i><p class="text-xs">Belum ada jadwal yang cocok di bulan ini.</p></div>';
+        }
+
         // ======= STOK & TAMBAH ALAT =======
         function renderAdminStok() {
             const tbody = document.getElementById('tableStokBody'); if (!tbody) return;
@@ -1259,10 +1594,10 @@
             const a = dataAlatLab[idx]; if (!a) return; a.Kondisi = k;
             if (k === 'Digunakan Kegiatan Fakultas') { const td = new Date().toISOString().slice(0, 10); if (!a.Tanggal_Fakultas_Mulai) a.Tanggal_Fakultas_Mulai = td; if (!a.Tanggal_Fakultas_Selesai) a.Tanggal_Fakultas_Selesai = td; }
             else { a.Tanggal_Fakultas_Mulai = ''; a.Tanggal_Fakultas_Selesai = ''; }
-            saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog(); showToast(`Status ${a.Nama_Alat} diubah ke ${k}`, 'success');
+            saveDataLocally(); pushToCloud(); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast(`Status ${a.Nama_Alat} diubah ke ${k}`, 'success');
         }
-        function ubahTanggalFakultasAdmin(idx, f, v) { const a = dataAlatLab[idx]; if (!a) return; a[f] = v; if (f === 'Tanggal_Fakultas_Mulai' && (!a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Selesai < v)) a.Tanggal_Fakultas_Selesai = v; saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog(); showToast('Tanggal kegiatan fakultas diperbarui.', 'success'); }
-        function hapusAlatAdmin(idx) { const n = dataAlatLab[idx]?.Nama_Alat || 'Item'; dataAlatLab.splice(idx, 1); saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog(); showToast(`${n} dihapus dari katalog.`, 'info'); }
+        function ubahTanggalFakultasAdmin(idx, f, v) { const a = dataAlatLab[idx]; if (!a) return; a[f] = v; if (f === 'Tanggal_Fakultas_Mulai' && (!a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Selesai < v)) a.Tanggal_Fakultas_Selesai = v; saveDataLocally(); pushToCloud(); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast('Tanggal kegiatan fakultas diperbarui.', 'success'); }
+        function hapusAlatAdmin(idx) { const n = dataAlatLab[idx]?.Nama_Alat || 'Item'; dataAlatLab.splice(idx, 1); saveDataLocally(); pushToCloud(); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast(`${n} dihapus dari katalog.`, 'info'); }
         function prepareTambahAlatForm() { const i = document.getElementById('newId'); if (i) i.value = `FK-${String(dataAlatLab.length + 1).padStart(2, '0')}`; }
         function previewNewImage() { const u = document.getElementById('newGambar')?.value.trim(), img = document.getElementById('previewImage'), ph = document.getElementById('previewPlaceholder'); if (u) { img.src = formatDriveUrl(u); img.classList.remove('hidden'); ph.classList.add('hidden'); } else { img.classList.add('hidden'); ph.classList.remove('hidden'); } }
         function tambahAlatBaru() {
