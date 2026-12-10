@@ -575,6 +575,24 @@
                         <div class="text-center pl-4"><span class="block text-gray-500 dark:text-gray-400 text-xs uppercase">Selesai</span><span class="text-green-500 text-lg" id="stat-selesai">0</span></div>
                     </div>
                 </div>
+                <div class="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+                    <div class="relative flex-1">
+                        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <input type="text" id="searchAdminPeminjaman" oninput="renderAdminPeminjaman()" placeholder="Cari nama peminjam, NIM, WA, ID tiket, dosen, keperluan, atau nama alat..." class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-gray-50 dark:bg-slate-700/70 border border-gray-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                        <button type="button" id="btnClearSearchPeminjaman" onclick="document.getElementById('searchAdminPeminjaman').value=''; renderAdminPeminjaman();" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 p-1 text-xs" title="Hapus pencarian"><i class="fas fa-times-circle"></i></button>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <select id="filterStatusAdminPeminjaman" onchange="renderAdminPeminjaman()" class="flex-1 md:flex-none text-xs font-semibold bg-gray-50 dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-2 text-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                            <option value="semua">Semua Status</option>
+                            <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+                            <option value="Sedang Dipinjam">Sedang Dipinjam (ACC)</option>
+                            <option value="Dikembalikan">Dikembalikan (Selesai)</option>
+                            <option value="Ditolak">Ditolak</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                        <span id="infoCountPeminjaman" class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap hidden sm:inline"></span>
+                    </div>
+                </div>
                 <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-gray-50 dark:bg-slate-700/50 text-gray-500 dark:text-gray-400 text-[11px] uppercase tracking-wider border-b border-gray-200 dark:border-slate-700"><th class="py-3 px-4 font-semibold">Tanggal Pengajuan, Jadwal & Status</th><th class="py-3 px-4 font-semibold">Peminjam</th><th class="py-3 px-4 font-semibold">Daftar Item (Qty)</th><th class="py-3 px-4 font-semibold text-right">Aksi Petugas</th></tr></thead><tbody id="tablePeminjamanBody" class="text-sm divide-y divide-gray-100 dark:divide-slate-700"></tbody></table></div>
                 </div>
@@ -1579,27 +1597,67 @@
 
         // ======= TABEL PEMINJAMAN & KONFIRMASI KEMBALI =======
         const formatWaNumber = raw => { if (!raw) return ''; const c = String(raw).replace(/\D/g, ''); return c.startsWith('0') ? '62' + c.slice(1) : c; };
+        function resetFilterAdminPeminjaman() {
+            const s = document.getElementById('searchAdminPeminjaman');
+            const f = document.getElementById('filterStatusAdminPeminjaman');
+            if (s) s.value = '';
+            if (f) f.value = 'semua';
+            renderAdminPeminjaman();
+        }
         function renderAdminPeminjaman() {
             const tbody = document.getElementById('tablePeminjamanBody'); if (!tbody) return;
-            let cM = 0, cD = 0, cS = 0;
-            tbody.innerHTML = dataPeminjaman.map((pj, idx) => {
+            const kw = (document.getElementById('searchAdminPeminjaman')?.value || '').trim().toLowerCase();
+            const statusF = document.getElementById('filterStatusAdminPeminjaman')?.value || 'semua';
+            const clearBtn = document.getElementById('btnClearSearchPeminjaman');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !kw);
+
+            let cM = 0, cD = 0, cS = 0, shownCount = 0;
+            const rowsHtml = dataPeminjaman.map((pj, idx) => {
                 if (pj.status === 'Menunggu Konfirmasi') cM++; else if (pj.status === 'Sedang Dipinjam') cD++; else if (pj.status === 'Dikembalikan') cS++;
+
+                if (statusF !== 'semua' && pj.status !== statusF) return '';
+                if (kw) {
+                    const itemStr = Array.isArray(pj.items) ? pj.items.map(it => `${it.nama || ''} ${it.id || it.ID_Alat || ''}`).join(' ').toLowerCase() : '';
+                    const haystack = [
+                        pj.idPinjam, pj.nama, pj.nim, pj.wa, pj.prodi, pj.dosen, pj.keperluan,
+                        pj.status, pj.tanggalPinjam, pj.tanggalKembali, formatReadableDate(pj.tanggalPinjam),
+                        formatReadableDate(pj.tanggalKembali), pj.catatanKembali, itemStr
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(kw)) return '';
+                }
+
+                shownCount++;
                 const bc = pj.status === 'Menunggu Konfirmasi' ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300' : pj.status === 'Sedang Dipinjam' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : pj.status === 'Ditolak' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' : pj.status === 'Dibatalkan' ? 'bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-gray-300' : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
                 const ajuan = pj.tanggalPengajuan ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/50 w-fit mb-1"><i class="fas fa-paper-plane mr-1"></i> Diajukan: ${formatReadableDate(pj.tanggalPengajuan)}${pj.jamPengajuan ? ' (' + normalizeTimeStr(pj.jamPengajuan) + ' WIB)' : ''}</div>` : '';
                 const opsiJur = [...new Set([...dataJurusan, pj.prodi || 'Lainnya / Umum'])].map(j => `<option value="${j.replace(/"/g, '&quot;')}" ${j === pj.prodi ? 'selected' : ''}>${j}</option>`).join('');
-                const itemsHtml = Array.isArray(pj.items) ? pj.items.map(it => `<div class="text-xs">• <strong>${it.nama}</strong> (${it.qty} unit)${it.kondisiKembali ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-gray-200 dark:bg-slate-600">${it.kondisiKembali}</span>` : ''}</div>`).join('') : '-';
+                const itemsHtml = Array.isArray(pj.items) ? pj.items.map(it => `<div class="text-xs">• <strong>${esc(it.nama)}</strong> (${it.qty} unit)${it.kondisiKembali ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-gray-200 dark:bg-slate-600">${esc(it.kondisiKembali)}</span>` : ''}</div>`).join('') : '-';
                 const isBatal = pj.status === 'Dibatalkan', isTolak = pj.status === 'Ditolak';
-                const catHtml = pj.catatanKembali ? `<div class="mt-1.5 p-2 rounded ${isTolak ? 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-300' : isBatal ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-300' : 'bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/40 text-green-800 dark:text-green-300'} text-[11px]"><strong>${isTolak ? 'Alasan Ditolak:' : isBatal ? 'Keterangan:' : 'Catatan Kembali:'}</strong> ${pj.catatanKembali}</div>` : '';
+                const catHtml = pj.catatanKembali ? `<div class="mt-1.5 p-2 rounded ${isTolak ? 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-300' : isBatal ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-300' : 'bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/40 text-green-800 dark:text-green-300'} text-[11px]"><strong>${isTolak ? 'Alasan Ditolak:' : isBatal ? 'Keterangan:' : 'Catatan Kembali:'}</strong> ${esc(pj.catatanKembali)}</div>` : '';
                 const waL = formatWaNumber(pj.wa) ? `<a href="https://api.whatsapp.com/send/?phone=${formatWaNumber(pj.wa)}&text=${encodeURIComponent('Halo ' + pj.nama + ', terkait peminjaman Lab Fikomm (' + (pj.idPinjam || '') + ')...')}" target="_blank" class="px-2.5 py-1.5 bg-green-50 hover:bg-green-100 dark:bg-green-900/20 text-green-600 text-xs rounded-lg transition-colors inline-flex items-center" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>` : '';
                 let act = '';
                 if (pj.status === 'Menunggu Konfirmasi') act = `<button onclick="openAdminConfirmModal('acc', ${idx})" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors"><i class="fas fa-check mr-1"></i> Setujui / ACC</button> <button onclick="openAdminConfirmModal('tolak', ${idx})" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-lg transition-colors">Tolak</button>`;
                 else if (pj.status === 'Sedang Dipinjam') act = `<button onclick="openReturnModal(${idx})" class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors"><i class="fas fa-undo mr-1"></i> Selesai / Kembali</button> <button onclick="openAdminConfirmModal('batal_acc', ${idx})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 text-xs font-bold rounded-lg transition-colors"><i class="fas fa-ban mr-1"></i> Batalkan ACC</button>`;
-                return `<tr onclick="handleRowPeminjamanClick(event, ${idx})" class="hover:bg-blue-50/40 dark:hover:bg-slate-700/40 cursor-pointer transition-colors" title="Klik untuk melihat detail penuh peminjaman"><td class="py-3 px-4 align-top">${ajuan}<div class="font-bold text-xs text-gray-800 dark:text-white mb-1"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</div><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${bc}">${pj.status}</span></td><td class="py-3 px-4 align-top"><div class="font-bold text-gray-900 dark:text-white">${esc(pj.nama)}</div><div class="text-xs text-gray-500">NIM: ${esc(pj.nim || '-')} | WA: ${esc(pj.wa || '-')}</div><div class="mt-1"><select onchange="ubahJurusanPeminjamAdmin(${idx}, this.value)" class="text-[11px] font-semibold bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-slate-600 rounded px-2 py-0.5">${opsiJur}</select></div><div class="text-[11px] text-gray-400 mt-1">Dosen: ${esc(pj.dosen || '-')} | Keperluan: ${esc(pj.keperluan || '-')}</div></td><td class="py-3 px-4 align-top">${itemsHtml}${catHtml}</td><td class="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap"><button onclick="openDetailPeminjamanModal(${idx})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1" title="Lihat Detail Penuh"><i class="fas fa-eye"></i><span class="hidden xl:inline">Detail / Edit</span></button> ${act} ${waL} <button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus Data"><i class="fas fa-trash"></i></button></td></tr>`;
+                return `<tr onclick="handleRowPeminjamanClick(event, ${idx})" class="hover:bg-blue-50/40 dark:hover:bg-slate-700/40 cursor-pointer transition-colors" title="Klik untuk melihat detail penuh peminjaman"><td class="py-3 px-4 align-top">${ajuan}<div class="font-bold text-xs text-gray-800 dark:text-white mb-1"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</div><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${bc}">${esc(pj.status)}</span></td><td class="py-3 px-4 align-top"><div class="font-bold text-gray-900 dark:text-white">${esc(pj.nama)}</div><div class="text-xs text-gray-500">NIM: ${esc(pj.nim || '-')} | WA: ${esc(pj.wa || '-')}</div><div class="mt-1"><select onchange="ubahJurusanPeminjamAdmin(${idx}, this.value)" class="text-[11px] font-semibold bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-slate-600 rounded px-2 py-0.5">${opsiJur}</select></div><div class="text-[11px] text-gray-400 mt-1">Dosen: ${esc(pj.dosen || '-')} | Keperluan: ${esc(pj.keperluan || '-')}</div></td><td class="py-3 px-4 align-top">${itemsHtml}${catHtml}</td><td class="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap"><button onclick="openDetailPeminjamanModal(${idx})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1" title="Lihat Detail Penuh"><i class="fas fa-eye"></i><span class="hidden xl:inline">Detail / Edit</span></button> ${act} ${waL} <button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus Data"><i class="fas fa-trash"></i></button></td></tr>`;
             }).join('');
+
+            if (shownCount === 0) {
+                const isFiltered = Boolean(kw || statusF !== 'semua');
+                tbody.innerHTML = `<tr><td colspan="4" class="py-12 px-4 text-center text-gray-400">
+                    <i class="fas ${isFiltered ? 'fa-search' : 'fa-clipboard-list'} text-3xl mb-2 opacity-60"></i>
+                    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400">${isFiltered ? 'Tidak ada data peminjam yang cocok dengan pencarian.' : 'Belum ada data peminjaman.'}</p>
+                    ${isFiltered ? '<button type="button" onclick="resetFilterAdminPeminjaman()" class="mt-2.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold rounded-lg transition-colors">Reset Pencarian</button>' : ''}
+                </td></tr>`;
+            } else {
+                tbody.innerHTML = rowsHtml;
+            }
+
+            const infoCount = document.getElementById('infoCountPeminjaman');
+            if (infoCount) {
+                infoCount.textContent = (kw || statusF !== 'semua') ? `${shownCount} / ${dataPeminjaman.length} data` : `${dataPeminjaman.length} data`;
+            }
             document.getElementById('stat-menunggu').textContent = cM; document.getElementById('stat-dipinjam').textContent = cD; document.getElementById('stat-selesai').textContent = cS;
             if (!document.getElementById('tab-kalender')?.classList.contains('hidden')) renderAdminKalender();
         }
-
 
         function handleRowPeminjamanClick(e, idx) {
             if (e.target.closest('button, a, select, input, textarea, option')) return;
