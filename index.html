@@ -744,10 +744,7 @@
                     </div>
                     <div class="space-y-4">
                         <div><label class="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">URL Web App Google Apps Script (<code class="text-blue-500">/exec</code>)</label><input type="url" id="inputSettingScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 text-xs font-mono border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
-                        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2.5">
-                            <i class="fas fa-lock mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
-                            <div><strong>Keamanan Aktif:</strong> ID Google Sheet & Kata Sandi Admin kini disimpan terenkripsi di <em>Script Properties</em> server Google Apps Script dan tidak pernah diekspos di kode web.</div>
-                        </div>
+                        <div><label class="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">ID Google Sheet (Spreadsheet ID)</label><input type="text" id="inputSettingSheetId" placeholder="1TDfsWQNSmwHWFhr6VzmcCSfV89KBSY4qVa9U2slCqlo" class="w-full px-3.5 py-2.5 text-xs font-mono border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                             <button onclick="resetSheetSettings()" type="button" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 rounded-lg transition-colors"><i class="fas fa-undo mr-1"></i> Default Awal</button>
                             <div class="flex flex-wrap gap-2">
@@ -770,39 +767,28 @@
     </div>
 
     <script>
-        // KEAMANAN: ID Google Sheet & Password Admin TIDAK disimpan di frontend (disimpan aman di server Apps Script).
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl0Cnia72n1E-UOI7XSGegSIrUa0EV_aAcFM9qrqwfrJKCp39_AUqQJkZU9ERodJUv/exec';
+        const DEFAULT_SHEET_ID = '1TDfsWQNSmwHWFhr6VzmcCSfV89KBSY4qVa9U2slCqlo';
         const HOTLINE_WA_NUMBER = '6285158173155';
         const STORAGE_KEY_SCRIPT_URL = 'fikomm_custom_script_url';
-        const SESSION_KEY_ADMIN_TOKEN = 'fikomm_admin_session_token';
-        const SESSION_KEY_LAST_ACTIVE = 'fikomm_admin_last_active';
-        const ADMIN_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // Auto-logout 30 menit tidak aktif
-        const MIGRATION_KEY = 'fikomm_sec_migration_v16';
+        const STORAGE_KEY_SHEET_ID = 'fikomm_custom_sheet_id';
+        const MIGRATION_KEY = 'fikomm_url_migration_v9';
         if (localStorage.getItem(MIGRATION_KEY) !== 'done') {
-            localStorage.removeItem('fikomm_custom_sheet_id');
             localStorage.setItem(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
+            localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SHEET_ID);
             localStorage.setItem(MIGRATION_KEY, 'done');
         }
         const getActiveScriptUrl = () => (localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_SCRIPT_URL).trim();
-        const getAdminToken = () => sessionStorage.getItem(SESSION_KEY_ADMIN_TOKEN) || '';
-        const setAdminToken = (t) => {
-            if (t) { sessionStorage.setItem(SESSION_KEY_ADMIN_TOKEN, t); sessionStorage.setItem(SESSION_KEY_LAST_ACTIVE, String(Date.now())); }
-            else { sessionStorage.removeItem(SESSION_KEY_ADMIN_TOKEN); sessionStorage.removeItem(SESSION_KEY_LAST_ACTIVE); }
-        };
-        const isAdminLoggedIn = () => Boolean(getAdminToken());
-
-        // Proteksi XSS: sanitasi teks & URL sebelum masuk ke innerHTML
-        function esc(val) {
-            return String(val ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-        }
-        function safeUrl(url) {
-            const s = String(url || '').trim();
-            if (!s) return '';
-            if (/^(https?:|\/|\.?\/)/i.test(s)) return s;
-            return '';
-        }
+        const getActiveSheetId = () => (localStorage.getItem(STORAGE_KEY_SHEET_ID) || DEFAULT_SHEET_ID).trim();
 
         const STORAGE_KEY_ALAT = 'fikomm_alat_v4', STORAGE_KEY_PINJAM = 'fikomm_pinjam_v4', STORAGE_KEY_JURUSAN = 'fikomm_jurusan_v4', STORAGE_KEY_KATEGORI = 'fikomm_kategori_v4', STORAGE_KEY_DOSEN = 'fikomm_dosen_v4';
+        const _AUTH_KEY = 73, _AUTH_BYTES = [37, 40, 43, 47, 32, 34, 38, 36, 36, 123, 121, 123, 124];
+        function checkAdminAuth(rawInput) {
+            const clean = String(rawInput || '').trim();
+            if (clean.length !== _AUTH_BYTES.length) return false;
+            for (let i = 0; i < _AUTH_BYTES.length; i++) if ((clean.charCodeAt(i) ^ _AUTH_KEY) !== _AUTH_BYTES[i]) return false;
+            return true;
+        }
 
         const defaultJurusan = ['Broadcasting', 'Public Relation', 'Marketing Communication', 'Ilmu Komunikasi', 'Lainnya / Umum'];
         const defaultKategori = ['Broadcasting', 'Fasilitas Ruangan', 'Optik', 'Elektronik', 'Audio', 'Lighting', 'Aksesoris', 'Gelas', 'Mesin'];
@@ -883,11 +869,6 @@
             try { dataDosen = JSON.parse(localStorage.getItem(STORAGE_KEY_DOSEN) || '[]'); } catch(e) { dataDosen = []; }
             if (!Array.isArray(dataDosen) || !dataDosen.length) dataDosen = [...defaultDosen];
             renderDropdownJurusan(); renderDropdownKategori(); renderDropdownDosen(); saveDataLocally(); renderKatalog(); updateCartBadge();
-            if (isAdminLoggedIn()) {
-                document.getElementById('petugasMenuContainer')?.classList.remove('hidden');
-                document.getElementById('btn-login-petugas')?.classList.add('hidden');
-                document.getElementById('btn-logout-petugas')?.classList.remove('hidden');
-            }
             await syncWithCloud();
         }
 
@@ -987,12 +968,12 @@
             try { const r = await fetch(url, { ...options, redirect: 'follow', signal: c.signal }); clearTimeout(t); return r; }
             catch (e) { clearTimeout(t); throw e; }
         }
-        async function fetchCloudWithFallback(scriptUrl) {
+        async function fetchCloudWithFallback(scriptUrl, sheetId) {
             if (typeof google !== 'undefined' && google.script && google.script.run) {
-                return await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).getAllSheetData());
+                return await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).getAllSheetData(sheetId));
             }
             let lastErr = null;
-            for (const ep of [`${scriptUrl}?action=get_all&t=${Date.now()}`, `${scriptUrl}?t=${Date.now()}`]) {
+            for (const ep of [`${scriptUrl}?action=get_all&sheetId=${encodeURIComponent(sheetId)}&t=${Date.now()}`, `${scriptUrl}?t=${Date.now()}`]) {
                 try {
                     const parsed = JSON.parse(await (await fetchWithTimeout(ep, { method: 'GET' }, 15000)).text());
                     if (parsed && !parsed.error && parsed.status !== 'error') return parsed;
@@ -1005,7 +986,7 @@
             isSyncing = true;
             updateSyncStatus('<i class="fas fa-sync fa-spin text-blue-500 mr-1.5"></i> <span>Menyinkronkan...</span>', 'text-blue-500');
             try {
-                const data = await fetchCloudWithFallback(getActiveScriptUrl());
+                const data = await fetchCloudWithFallback(getActiveScriptUrl(), getActiveSheetId());
                 const rawInv = data.inventaris || data.alat || data.data || [];
                 if (Array.isArray(rawInv) && rawInv.length) {
                     const norm = rawInv.map((it, i) => normalizeInventarisItem(it, i)).filter(Boolean);
@@ -1034,23 +1015,13 @@
             return res;
         }
         async function pushToCloud() {
-            const token = getAdminToken();
-            if (!token) {
-                showToast('Sesi petugas tidak aktif. Silakan login ulang untuk menyimpan ke Sheet.', 'error');
-                return false;
-            }
             updateSyncStatus('<i class="fas fa-arrow-up text-blue-500 mr-1.5"></i> <span>Menyimpan ke Sheet...</span>', 'text-blue-500');
             try {
-                await sendPayloadToCloud({ action: 'sync_all', adminToken: token, inventaris: dataAlatLab, peminjaman: dataPeminjaman, jurusan: dataJurusan, kategori: dataKategori, dosen: dataDosen });
-                sessionStorage.setItem(SESSION_KEY_LAST_ACTIVE, String(Date.now()));
+                await sendPayloadToCloud({ action: 'sync_all', sheetId: getActiveSheetId(), inventaris: dataAlatLab, peminjaman: dataPeminjaman, jurusan: dataJurusan, kategori: dataKategori, dosen: dataDosen });
                 updateSyncStatus('<i class="fas fa-check-circle text-green-500 mr-1.5"></i> <span>Tersimpan di Sheet</span>', 'text-green-600 dark:text-green-400');
                 return true;
             } catch (err) {
                 console.error('Gagal pushToCloud:', err);
-                if (String(err?.message || '').toLowerCase().includes('unauthorized') || String(err?.message || '').toLowerCase().includes('sesi')) {
-                    logoutPetugas(true);
-                    showToast('Sesi petugas berakhir. Silakan login kembali.', 'error');
-                }
                 updateSyncStatus('<i class="fas fa-exclamation-circle text-amber-500 mr-1.5"></i> <span>Tersimpan Lokal</span>', 'text-amber-500');
                 return false;
             }
@@ -1388,7 +1359,7 @@
             let ok = false;
             try {
                 updateSyncStatus('<i class="fas fa-arrow-up text-blue-500 mr-1.5"></i> <span>Mengirim ke Sheet...</span>', 'text-blue-500');
-                const res = await sendPayloadToCloud({ action: 'add_peminjaman', peminjamanBaru: pendingLoanDraft });
+                const res = await sendPayloadToCloud({ action: 'add_peminjaman', sheetId: getActiveSheetId(), peminjamanBaru: pendingLoanDraft });
                 if (res && res.status === 'success') ok = true;
             } catch (err) { console.error('Gagal add_peminjaman:', err); }
             dataPeminjaman.unshift(pendingLoanDraft); saveDataLocally();
@@ -1440,65 +1411,28 @@
         function openLoginModal() { closeMobileSidebar(); document.getElementById('inputPassword').value = ''; document.getElementById('loginError').classList.add('hidden'); const m = document.getElementById('loginModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
         function closeLoginModal() { const m = document.getElementById('loginModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function togglePasswordVisibility(id, icon) { const i = document.getElementById(id); if (!i) return; const p = i.type === 'password'; i.type = p ? 'text' : 'password'; icon.classList.toggle('fa-eye', !p); icon.classList.toggle('fa-eye-slash', p); }
-        async function verifyLogin() {
+        function verifyLogin() {
             const p = document.getElementById('inputPassword');
-            const errEl = document.getElementById('loginError');
-            const submitBtn = document.querySelector('#loginModal button[type="submit"]');
-            const pwd = (p ? p.value : '').trim();
-            if (!pwd) { errEl.textContent = 'Masukkan kata sandi.'; errEl.classList.remove('hidden'); return; }
-            errEl.classList.add('hidden');
-            if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memverifikasi...'; }
-            try {
-                const res = await sendPayloadToCloud({ action: 'admin_login', password: pwd });
-                if (res && res.status === 'success' && res.adminToken) {
-                    if (p) p.value = '';
-                    setAdminToken(res.adminToken);
-                    closeLoginModal();
-                    document.getElementById('petugasMenuContainer').classList.remove('hidden');
-                    document.getElementById('btn-login-petugas').classList.add('hidden');
-                    document.getElementById('btn-logout-petugas').classList.remove('hidden');
-                    openPetugasPanel('tab-peminjaman');
-                    showToast('Berhasil masuk ke Mode Petugas!', 'success');
-                } else {
-                    errEl.textContent = (res && res.message) || 'Kata sandi tidak sesuai.';
-                    errEl.classList.remove('hidden');
-                }
-            } catch (err) {
-                errEl.textContent = err?.message || 'Gagal verifikasi ke server.';
-                errEl.classList.remove('hidden');
-            } finally {
-                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Masuk'; }
-            }
+            if (checkAdminAuth(p ? p.value : '')) {
+                if (p) p.value = ''; closeLoginModal();
+                document.getElementById('petugasMenuContainer').classList.remove('hidden');
+                document.getElementById('btn-login-petugas').classList.add('hidden');
+                document.getElementById('btn-logout-petugas').classList.remove('hidden');
+                openPetugasPanel('tab-peminjaman'); showToast('Berhasil masuk ke Mode Petugas!', 'success');
+            } else document.getElementById('loginError').classList.remove('hidden');
         }
-        function logoutPetugas(silent = false) {
-            const token = getAdminToken();
-            if (token) { sendPayloadToCloud({ action: 'admin_logout', adminToken: token }).catch(() => {}); }
-            setAdminToken('');
+        function logoutPetugas() {
             document.getElementById('petugasMenuContainer').classList.add('hidden');
             document.getElementById('btn-login-petugas').classList.remove('hidden');
             document.getElementById('btn-logout-petugas').classList.add('hidden');
-            closePetugasPanel();
-            if (!silent) showToast('Anda telah keluar dari Mode Petugas.', 'info');
+            closePetugasPanel(); showToast('Anda telah keluar dari Mode Petugas.', 'info');
         }
         function openPetugasPanel(initialTab = 'tab-peminjaman') {
-            if (!isAdminLoggedIn()) { openLoginModal(); return; }
             closeMobileSidebar();
             renderAdminPeminjaman(); renderAdminStok(); renderAdminJurusan(); renderAdminKategori(); renderAdminDosen(); prepareTambahAlatForm();
             const m = document.getElementById('petugasPanelModal'); m.classList.remove('hidden'); m.classList.add('flex');
             switchAdminTab(initialTab);
         }
-        // Auto-logout jika idle > 30 menit
-        setInterval(() => {
-            if (!isAdminLoggedIn()) return;
-            const last = Number(sessionStorage.getItem(SESSION_KEY_LAST_ACTIVE) || 0);
-            if (last && Date.now() - last > ADMIN_IDLE_TIMEOUT_MS) {
-                logoutPetugas(true);
-                showToast('Sesi petugas berakhir otomatis karena tidak aktif.', 'info');
-            }
-        }, 60000);
-        ['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => {
-            if (isAdminLoggedIn()) sessionStorage.setItem(SESSION_KEY_LAST_ACTIVE, String(Date.now()));
-        }, { passive: true }));
         function closePetugasPanel() { const m = document.getElementById('petugasPanelModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function switchAdminTab(tabId) {
             document.querySelectorAll('.admin-tab-content').forEach(e => e.classList.add('hidden'));
@@ -1514,18 +1448,18 @@
         }
 
         // ======= SETTING SHEET =======
-        function loadSheetSettingsToForm() { const u = document.getElementById('inputSettingScriptUrl'); if (u) u.value = getActiveScriptUrl(); }
+        function loadSheetSettingsToForm() { document.getElementById('inputSettingScriptUrl').value = getActiveScriptUrl(); document.getElementById('inputSettingSheetId').value = getActiveSheetId(); }
         function saveSheetSettings() {
-            const u = document.getElementById('inputSettingScriptUrl').value.trim();
-            if (!u || !/^https:\/\/script\.google\.com\/macros\/s\//i.test(u)) return showToast('Masukkan URL Web App Google Apps Script yang valid (https://script.google.com/macros/s/...)', 'error');
-            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, u); showToast('URL Apps Script disimpan!', 'success'); testSheetConnection();
+            const u = document.getElementById('inputSettingScriptUrl').value.trim(), s = document.getElementById('inputSettingSheetId').value.trim();
+            if (!u || !s) return showToast('URL Apps Script & ID Sheet tidak boleh kosong!', 'error');
+            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, u); localStorage.setItem(STORAGE_KEY_SHEET_ID, s); showToast('Konfigurasi disimpan!', 'success'); testSheetConnection();
         }
-        function resetSheetSettings() { localStorage.setItem(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL); loadSheetSettingsToForm(); showToast('Dikembalikan ke default.', 'info'); testSheetConnection(); }
+        function resetSheetSettings() { localStorage.setItem(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL); localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SHEET_ID); loadSheetSettingsToForm(); showToast('Dikembalikan ke default.', 'info'); testSheetConnection(); }
         async function testSheetConnection() {
             const b = document.getElementById('settingConnectionBadge');
             if (b) { b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 shrink-0 w-fit'; b.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menguji...'; }
             try {
-                const json = await fetchCloudWithFallback(document.getElementById('inputSettingScriptUrl').value.trim() || getActiveScriptUrl());
+                const json = await fetchCloudWithFallback(document.getElementById('inputSettingScriptUrl').value.trim() || getActiveScriptUrl(), document.getElementById('inputSettingSheetId').value.trim() || getActiveSheetId());
                 if (json && !json.error) { b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 shrink-0 w-fit'; b.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Terhubung (${(json.inventaris || json.alat || []).length} Item)`; showToast('Koneksi aktif!', 'success'); }
                 else throw new Error('Err');
             } catch (e) { b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 shrink-0 w-fit'; b.innerHTML = '<i class="fas fa-times-circle mr-1"></i> Gagal Terhubung'; showToast('Gagal terhubung ke Sheet.', 'error'); }
@@ -1604,12 +1538,12 @@
                 const opsiJur = [...new Set([...dataJurusan, pj.prodi || 'Lainnya / Umum'])].map(j => `<option value="${j.replace(/"/g, '&quot;')}" ${j === pj.prodi ? 'selected' : ''}>${j}</option>`).join('');
                 const itemsHtml = Array.isArray(pj.items) ? pj.items.map(it => `<div class="text-xs">• <strong>${it.nama}</strong> (${it.qty} unit)${it.kondisiKembali ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-gray-200 dark:bg-slate-600">${it.kondisiKembali}</span>` : ''}</div>`).join('') : '-';
                 const isBatal = pj.status === 'Dibatalkan', isTolak = pj.status === 'Ditolak';
-                const catHtml = pj.catatanKembali ? `<div class="mt-1.5 p-2 rounded ${isTolak ? 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-300' : isBatal ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-300' : 'bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/40 text-green-800 dark:text-green-300'} text-[11px]"><strong>${isTolak ? 'Alasan Ditolak:' : isBatal ? 'Keterangan:' : 'Catatan Kembali:'}</strong> ${esc(pj.catatanKembali)}</div>` : '';
+                const catHtml = pj.catatanKembali ? `<div class="mt-1.5 p-2 rounded ${isTolak ? 'bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-300' : isBatal ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-amber-800 dark:text-amber-300' : 'bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/40 text-green-800 dark:text-green-300'} text-[11px]"><strong>${isTolak ? 'Alasan Ditolak:' : isBatal ? 'Keterangan:' : 'Catatan Kembali:'}</strong> ${pj.catatanKembali}</div>` : '';
                 const waL = formatWaNumber(pj.wa) ? `<a href="https://api.whatsapp.com/send/?phone=${formatWaNumber(pj.wa)}&text=${encodeURIComponent('Halo ' + pj.nama + ', terkait peminjaman Lab Fikomm (' + (pj.idPinjam || '') + ')...')}" target="_blank" class="px-2.5 py-1.5 bg-green-50 hover:bg-green-100 dark:bg-green-900/20 text-green-600 text-xs rounded-lg transition-colors inline-flex items-center" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>` : '';
                 let act = '';
                 if (pj.status === 'Menunggu Konfirmasi') act = `<button onclick="openAdminConfirmModal('acc', ${idx})" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors"><i class="fas fa-check mr-1"></i> Setujui / ACC</button> <button onclick="openAdminConfirmModal('tolak', ${idx})" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-lg transition-colors">Tolak</button>`;
                 else if (pj.status === 'Sedang Dipinjam') act = `<button onclick="openReturnModal(${idx})" class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors"><i class="fas fa-undo mr-1"></i> Selesai / Kembali</button> <button onclick="openAdminConfirmModal('batal_acc', ${idx})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 text-xs font-bold rounded-lg transition-colors"><i class="fas fa-ban mr-1"></i> Batalkan ACC</button>`;
-                return `<tr onclick="handleRowPeminjamanClick(event, ${idx})" class="hover:bg-blue-50/40 dark:hover:bg-slate-700/40 cursor-pointer transition-colors" title="Klik untuk melihat detail penuh peminjaman"><td class="py-3 px-4 align-top">${ajuan}<div class="font-bold text-xs text-gray-800 dark:text-white mb-1"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</div><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${bc}">${pj.status}</span></td><td class="py-3 px-4 align-top"><div class="font-bold text-gray-900 dark:text-white">${esc(pj.nama)}</div><div class="text-xs text-gray-500">NIM: ${esc(pj.nim || '-')} | WA: ${esc(pj.wa || '-')}</div><div class="mt-1"><select onchange="ubahJurusanPeminjamAdmin(${idx}, this.value)" class="text-[11px] font-semibold bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-slate-600 rounded px-2 py-0.5">${opsiJur}</select></div><div class="text-[11px] text-gray-400 mt-1">Dosen: ${esc(pj.dosen || '-')} | Keperluan: ${esc(pj.keperluan || '-')}</div></td><td class="py-3 px-4 align-top">${itemsHtml}${catHtml}</td><td class="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap"><button onclick="openDetailPeminjamanModal(${idx})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1" title="Lihat Detail Penuh"><i class="fas fa-eye"></i><span class="hidden xl:inline">Detail</span></button> ${act} ${waL} <button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus Data"><i class="fas fa-trash"></i></button></td></tr>`;
+                return `<tr onclick="handleRowPeminjamanClick(event, ${idx})" class="hover:bg-blue-50/40 dark:hover:bg-slate-700/40 cursor-pointer transition-colors" title="Klik untuk melihat detail penuh peminjaman"><td class="py-3 px-4 align-top">${ajuan}<div class="font-bold text-xs text-gray-800 dark:text-white mb-1"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</div><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${bc}">${pj.status}</span></td><td class="py-3 px-4 align-top"><div class="font-bold text-gray-900 dark:text-white">${pj.nama}</div><div class="text-xs text-gray-500">NIM: ${pj.nim || '-'} | WA: ${pj.wa || '-'}</div><div class="mt-1"><select onchange="ubahJurusanPeminjamAdmin(${idx}, this.value)" class="text-[11px] font-semibold bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-slate-600 rounded px-2 py-0.5">${opsiJur}</select></div><div class="text-[11px] text-gray-400 mt-1">Dosen: ${pj.dosen || '-'} | Keperluan: ${pj.keperluan || '-'}</div></td><td class="py-3 px-4 align-top">${itemsHtml}${catHtml}</td><td class="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap"><button onclick="openDetailPeminjamanModal(${idx})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1" title="Lihat Detail Penuh"><i class="fas fa-eye"></i><span class="hidden xl:inline">Detail</span></button> ${act} ${waL} <button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus Data"><i class="fas fa-trash"></i></button></td></tr>`;
             }).join('');
             document.getElementById('stat-menunggu').textContent = cM; document.getElementById('stat-dipinjam').textContent = cD; document.getElementById('stat-selesai').textContent = cS;
             if (!document.getElementById('tab-kalender')?.classList.contains('hidden')) renderAdminKalender();
@@ -1654,11 +1588,11 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 dark:bg-slate-700/40 p-4 rounded-xl border border-gray-200 dark:border-slate-600 text-xs">
-                    <div><p class="text-[10px] uppercase font-bold text-gray-400">Nama Peminjam</p><p class="font-bold text-sm text-gray-900 dark:text-white mt-0.5">${esc(pj.nama || '-')}</p></div>
-                    <div><p class="text-[10px] uppercase font-bold text-gray-400">NIM</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 font-mono">${esc(pj.nim || '-')}</p></div>
-                    <div><p class="text-[10px] uppercase font-bold text-gray-400">No. WhatsApp</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${esc(pj.wa || '-')}</p></div>
+                    <div><p class="text-[10px] uppercase font-bold text-gray-400">Nama Peminjam</p><p class="font-bold text-sm text-gray-900 dark:text-white mt-0.5">${pj.nama || '-'}</p></div>
+                    <div><p class="text-[10px] uppercase font-bold text-gray-400">NIM</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 font-mono">${pj.nim || '-'}</p></div>
+                    <div><p class="text-[10px] uppercase font-bold text-gray-400">No. WhatsApp</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${pj.wa || '-'}</p></div>
                     <div><p class="text-[10px] uppercase font-bold text-gray-400">Konsentrasi / Jurusan</p><p class="font-semibold text-blue-600 dark:text-blue-400 mt-0.5">${pj.prodi || '-'}</p></div>
-                    <div class="sm:col-span-2"><p class="text-[10px] uppercase font-bold text-gray-400">Dosen Pengampu</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${esc(pj.dosen || '-')}</p></div>
+                    <div class="sm:col-span-2"><p class="text-[10px] uppercase font-bold text-gray-400">Dosen Pengampu</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${pj.dosen || '-'}</p></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div class="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
@@ -1667,7 +1601,7 @@
                     </div>
                     <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-slate-700/40 border border-gray-200 dark:border-slate-600">
                         <p class="text-[10px] uppercase font-bold text-gray-400 mb-1"><i class="fas fa-book-open mr-1"></i> Keperluan / Mata Kuliah</p>
-                        <p class="font-semibold text-gray-800 dark:text-white">${esc(pj.keperluan || '-')}</p>
+                        <p class="font-semibold text-gray-800 dark:text-white">${pj.keperluan || '-'}</p>
                     </div>
                 </div>
                 <div>
