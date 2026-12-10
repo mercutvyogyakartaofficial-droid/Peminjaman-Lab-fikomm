@@ -118,6 +118,8 @@
     }
     </script>
 
+    <link rel="preconnect" href="https://script.google.com" crossorigin>
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class' }</script>
@@ -760,6 +762,7 @@
                         <div><h3 class="font-bold text-gray-800 dark:text-white text-base flex items-center gap-2"><i class="fas fa-database text-blue-600"></i> Pengaturan Koneksi Google Sheet (Darurat / Backup)</h3><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Ganti link Apps Script atau ID Google Sheet tanpa perlu mengubah kode HTML.</p></div>
                         <span id="settingConnectionBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 shrink-0 w-fit"><i class="fas fa-check-circle mr-1"></i> Siap</span>
                     </div>
+                    <div id="settingDiagnosticBox" class="hidden p-3.5 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 leading-relaxed"></div>
                     <div class="space-y-4">
                         <div><label class="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">URL Web App Google Apps Script (<code class="text-blue-500">/exec</code>)</label><input type="url" id="inputSettingScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 text-xs font-mono border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
                         <div><label class="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">ID Google Sheet (Spreadsheet ID)</label><div class="relative"><input type="password" id="inputSettingSheetId" placeholder="ID Spreadsheet..." class="w-full px-3.5 py-2.5 pr-10 text-xs font-mono border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"><i class="fas fa-eye absolute right-3.5 top-3 text-gray-400 cursor-pointer hover:text-gray-600" onclick="togglePasswordVisibility('inputSettingSheetId', this)"></i></div></div>
@@ -784,6 +787,39 @@
         </div>
     </div>
 
+    <!-- MODAL DIAGNOSA & PERBAIKAN KONEKSI SHEET (SAAT MODE LOKAL) -->
+    <div id="cloudDiagModal" onclick="if(event.target===this) closeCloudDiagModal()" class="modal-backdrop-anim fixed inset-0 bg-black/70 backdrop-blur-xs hidden items-center justify-center z-[140] p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg border border-gray-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between bg-amber-50 dark:bg-amber-900/20">
+                <h3 class="font-bold text-sm sm:text-base text-amber-900 dark:text-amber-200 flex items-center gap-2">
+                    <i class="fas fa-exclamation-triangle text-amber-500"></i> Status Koneksi Google Sheet
+                </h3>
+                <button onclick="closeCloudDiagModal()" class="text-gray-400 hover:text-red-500 p-1"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div id="cloudDiagStatusBox" class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 leading-relaxed"></div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">URL Web App Google Apps Script (/exec)</label>
+                    <input type="url" id="diagInputScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 font-mono text-xs bg-gray-50 dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-700/40 p-3 rounded-xl border border-slate-200 dark:border-slate-600 space-y-1 text-[11px] text-gray-600 dark:text-gray-300">
+                    <p class="font-bold text-gray-800 dark:text-white">Checklist jika masih Mode Lokal:</p>
+                    <p>1. Pastikan web dibuka lewat link <strong>https://</strong> (GitHub Pages), bukan file lokal (<code>file://</code>).</p>
+                    <p>2. Di Google Apps Script, pastikan <strong>Deploy → Manage deployments → Who has access: Anyone</strong>.</p>
+                    <p>3. Jika Anda pernah membuat <em>New deployment</em>, tempelkan URL <code>/exec</code> baru di atas lalu klik <strong>Simpan & Hubungkan</strong>.</p>
+                </div>
+            </div>
+            <div class="px-5 py-3.5 border-t border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="resetDiagSheetUrl()" class="px-3.5 py-2 text-xs font-semibold text-gray-600 dark:text-gray-300 bg-gray-200/70 dark:bg-slate-700 hover:bg-gray-200 rounded-lg">Reset URL Default</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeCloudDiagModal()" class="px-3.5 py-2 text-xs font-semibold text-gray-600 dark:text-gray-300 bg-white dark:bg-slate-700 border border-gray-300 dark:border-slate-600 rounded-lg">Tutup</button>
+                    <button type="button" onclick="saveAndReconnectDiag()" class="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs"><i class="fas fa-sync-alt mr-1"></i> Simpan & Hubungkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <script>
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl0Cnia72n1E-UOI7XSGegSIrUa0EV_aAcFM9qrqwfrJKCp39_AUqQJkZU9ERodJUv/exec';
         const _SID_ENC = 'MVREZnNXUU5TbXdIV0ZocjZWem1jQ1NmVjg5S0JTWTRxVmE5VTJzbENxbG8=';
@@ -803,8 +839,13 @@
             localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SHEET_ID);
             localStorage.setItem(MIGRATION_KEY, 'done');
         }
+        const _urlParams = new URLSearchParams(window.location.search);
+        if (_urlParams.get('scriptUrl')) localStorage.setItem(STORAGE_KEY_SCRIPT_URL, _urlParams.get('scriptUrl').trim());
+        if (_urlParams.get('sheetId')) localStorage.setItem(STORAGE_KEY_SHEET_ID, _urlParams.get('sheetId').trim());
+
         const getActiveScriptUrl = () => (localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_SCRIPT_URL).trim();
         const getActiveSheetId = () => (localStorage.getItem(STORAGE_KEY_SHEET_ID) || DEFAULT_SHEET_ID).trim();
+        let lastCloudErrorMsg = '';
 
         const STORAGE_KEY_ALAT = 'fikomm_alat_v4', STORAGE_KEY_PINJAM = 'fikomm_pinjam_v4', STORAGE_KEY_JURUSAN = 'fikomm_jurusan_v4', STORAGE_KEY_KATEGORI = 'fikomm_kategori_v4', STORAGE_KEY_DOSEN = 'fikomm_dosen_v4';
         const _AUTH_KEY = 73, _AUTH_BYTES = [37, 40, 43, 47, 32, 34, 38, 36, 36, 123, 121, 123, 124];
@@ -829,7 +870,10 @@
 
         let dataAlatLab = [], dataPeminjaman = [], dataJurusan = [], dataKategori = [], dataDosen = [], cart = [];
         let draggedAlatIdx = null;
-        let pendingLoanDraft = null, currentReturnIdx = null, pendingAdminAction = null, currentMenu = 'semua', isSyncing = false;
+        let pendingLoanDraft = null, currentReturnIdx = null, pendingAdminAction = null, currentMenu = 'semua', isSyncing = false, isPushing = false, hasSyncedFromCloud = false, lastCloudPullTs = 0;
+        const deletedPinjamIds = new Set();
+        const dirtyPinjamMap = new Map();
+        const unsyncedNewPinjamMap = new Map();
 
         function getTodayLocalStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
         let adminCalYear = new Date().getFullYear(), adminCalMonth = new Date().getMonth(), adminCalSelectedDate = getTodayLocalStr(), adminCalView = 'grid';
@@ -980,8 +1024,47 @@
                 el.innerHTML = cleanHtml;
             });
         }
+        function openCloudDiagModal() {
+            const inp = document.getElementById('diagInputScriptUrl');
+            const box = document.getElementById('cloudDiagStatusBox');
+            if (inp) inp.value = getActiveScriptUrl();
+            if (box) {
+                if (lastCloudErrorMsg) {
+                    box.className = 'p-3.5 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 leading-relaxed';
+                    box.innerHTML = `<i class="fas fa-times-circle text-red-500 mr-1"></i> <strong>Penyebab Mode Lokal:</strong> ${esc(lastCloudErrorMsg)}`;
+                } else {
+                    box.className = 'p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 leading-relaxed';
+                    box.innerHTML = `<i class="fas fa-check-circle text-emerald-500 mr-1"></i> <strong>Terhubung ke Google Sheet!</strong> Memuat ${dataAlatLab.length} item & ${dataPeminjaman.length} data peminjaman.`;
+                }
+            }
+            const m = document.getElementById('cloudDiagModal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeCloudDiagModal() {
+            const m = document.getElementById('cloudDiagModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        async function saveAndReconnectDiag() {
+            const u = (document.getElementById('diagInputScriptUrl')?.value || '').trim();
+            if (!u) return showToast('URL Web App Apps Script tidak boleh kosong!', 'error');
+            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, u);
+            await syncWithCloud();
+            openCloudDiagModal();
+        }
+        async function resetDiagSheetUrl() {
+            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
+            localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SHEET_ID);
+            const inp = document.getElementById('diagInputScriptUrl');
+            if (inp) inp.value = DEFAULT_SCRIPT_URL;
+            await syncWithCloud();
+            openCloudDiagModal();
+        }
         function handleSyncStatusClick() {
-            if (!document.getElementById('petugasMenuContainer')?.classList.contains('hidden')) openPetugasPanel('tab-setting'); else manualSyncButton();
+            if (!document.getElementById('petugasMenuContainer')?.classList.contains('hidden')) {
+                openPetugasPanel('tab-setting');
+            } else {
+                openCloudDiagModal();
+            }
         }
         async function manualSyncButton() {
             const icon = document.getElementById('manualSyncIcon');
@@ -993,45 +1076,140 @@
             icon?.classList.remove('fa-spin');
             adminIcon?.classList.remove('fa-spin');
         }
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
-            const c = new AbortController(), t = setTimeout(() => c.abort(), timeoutMs);
-            try { const r = await fetch(url, { ...options, redirect: 'follow', signal: c.signal }); clearTimeout(t); return r; }
-            catch (e) { clearTimeout(t); throw e; }
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+            const c = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const t = c ? setTimeout(() => c.abort(), timeoutMs) : null;
+            try {
+                // PENTING: Jangan pasang cache:'no-store' atau custom headers pada GET agar tidak memicu CORS preflight OPTIONS di Google Apps Script
+                const opts = { ...options, redirect: 'follow' };
+                if (c) opts.signal = c.signal;
+                const r = await fetch(url, opts);
+                if (t) clearTimeout(t);
+                return r;
+            } catch (e) {
+                if (t) clearTimeout(t);
+                throw e;
+            }
         }
         async function fetchCloudWithFallback(scriptUrl, sheetId) {
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 return await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).getAllSheetData(sheetId));
             }
-            let lastErr = null;
-            for (const ep of [`${scriptUrl}?action=get_all&sheetId=${encodeURIComponent(sheetId)}&t=${Date.now()}`, `${scriptUrl}?t=${Date.now()}`]) {
-                try {
-                    const parsed = JSON.parse(await (await fetchWithTimeout(ep, { method: 'GET' }, 15000)).text());
-                    if (parsed && !parsed.error && parsed.status !== 'error') return parsed;
-                } catch (err) { lastErr = err; }
+            const cleanUrl = String(scriptUrl || '').trim();
+            if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) {
+                throw new Error('URL Web App Google Apps Script belum diisi atau tidak valid.');
             }
-            throw lastErr || new Error('Gagal menarik data');
+            let lastErr = null;
+            const sep = cleanUrl.includes('?') ? '&' : '?';
+            // 1 request simple GET langsung ke Apps Script (1x retry cepat jika cold-start > 11 detik)
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const ep = `${cleanUrl}${sep}sheetId=${encodeURIComponent(sheetId)}&t=${Date.now()}`;
+                    const res = await fetchWithTimeout(ep, { method: 'GET' }, attempt === 0 ? 11000 : 18000);
+                    if (!res.ok) {
+                        lastErr = new Error(`Server merespon HTTP ${res.status} (${res.statusText || 'Error'}).`);
+                        continue;
+                    }
+                    const rawText = await res.text();
+                    let parsed = null;
+                    try {
+                        parsed = JSON.parse(rawText);
+                    } catch (parseErr) {
+                        const isHtml = rawText.trim().startsWith('<');
+                        lastErr = new Error(isHtml
+                            ? 'Apps Script mengembalikan halaman Login/HTML (pastikan Deploy -> Manage deployments -> Who has access disetel ke "Anyone / Siapa saja").'
+                            : 'Respon server bukan JSON yang valid.');
+                        break;
+                    }
+                    if (parsed && !parsed.error && parsed.status !== 'error') return parsed;
+                    lastErr = new Error(parsed?.error || parsed?.message || 'Error dari Google Apps Script');
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error('Gagal menarik data dari Google Sheet');
         }
-        async function syncWithCloud() {
-            if (isSyncing) return;
+        function mergePeminjamanWithCloud(cloudList) {
+            const normCloud = Array.isArray(cloudList)
+                ? cloudList.map((p, i) => normalizePeminjamanItem(p, i)).filter(Boolean)
+                : [];
+            const seenIds = new Set();
+            const merged = [];
+
+            // 1. Pertahankan semua data terbaru dari Google Sheet, terapkan edit lokal yang belum tersimpan,
+            //    dan kecualikan HANYA idPinjam yang secara eksplisit dihapus oleh petugas.
+            normCloud.forEach(item => {
+                const key = String(item.idPinjam || '').trim();
+                if (!key || deletedPinjamIds.has(key)) return;
+                seenIds.add(key);
+                if (dirtyPinjamMap.has(key)) {
+                    merged.push(dirtyPinjamMap.get(key));
+                } else {
+                    merged.push(item);
+                }
+            });
+
+            // 2. Sisipkan pengajuan baru lokal yang belum sempat masuk ke Sheet (jika sebelumnya offline)
+            unsyncedNewPinjamMap.forEach((item, key) => {
+                if (!seenIds.has(key) && !deletedPinjamIds.has(key)) {
+                    seenIds.add(key);
+                    merged.unshift(dirtyPinjamMap.has(key) ? dirtyPinjamMap.get(key) : item);
+                } else if (seenIds.has(key)) {
+                    unsyncedNewPinjamMap.delete(key);
+                }
+            });
+
+            return merged;
+        }
+
+        async function syncWithCloud(quiet = false) {
+            if (isSyncing || isPushing) return;
             isSyncing = true;
-            updateSyncStatus('<i class="fas fa-sync fa-spin text-blue-500 mr-1.5"></i> <span>Menyinkronkan...</span>', 'text-blue-500');
+            if (!quiet) {
+                updateSyncStatus('<i class="fas fa-sync fa-spin text-blue-500 mr-1.5"></i> <span>Menyinkronkan...</span>', 'text-blue-500');
+            }
             try {
                 const data = await fetchCloudWithFallback(getActiveScriptUrl(), getActiveSheetId());
                 const rawInv = data.inventaris || data.alat || data.data || [];
                 if (Array.isArray(rawInv) && rawInv.length) {
                     const norm = rawInv.map((it, i) => normalizeInventarisItem(it, i)).filter(Boolean);
                     if (norm.length) dataAlatLab = norm;
-                } else if (Array.isArray(rawInv) && !rawInv.length) await pushToCloud();
-                const rawPinjam = data.peminjaman || data.pinjam || [];
-                if (Array.isArray(rawPinjam)) dataPeminjaman = rawPinjam.map((p, i) => normalizePeminjamanItem(p, i)).filter(Boolean);
+                }
+                const rawPinjam = data.peminjaman || data.pinjam;
+                if (Array.isArray(rawPinjam)) {
+                    // Jangan pernah menimpa data lokal jika cloud mengembalikan array kosong saat lokal punya data & belum sinkron
+                    if (rawPinjam.length > 0 || hasSyncedFromCloud || dataPeminjaman.length === 0) {
+                        dataPeminjaman = mergePeminjamanWithCloud(rawPinjam);
+                    }
+                }
                 if (Array.isArray(data.jurusan) && data.jurusan.length) dataJurusan = data.jurusan.map(j => typeof j === 'object' ? String(j.nama || j.Jurusan || '') : String(j)).filter(Boolean);
                 if (Array.isArray(data.kategori) && data.kategori.length) dataKategori = data.kategori.map(k => typeof k === 'object' ? String(k.nama || k.Kategori || '') : String(k)).filter(Boolean);
                 if (Array.isArray(data.dosen) && data.dosen.length) dataDosen = data.dosen.map(d => typeof d === 'object' ? String(d.nama || d.Dosen || '') : String(d)).filter(Boolean);
+
+                hasSyncedFromCloud = true;
+                lastCloudPullTs = Date.now();
+                lastCloudErrorMsg = '';
+                const diagBox = document.getElementById('settingDiagnosticBox');
+                if (diagBox) diagBox.classList.add('hidden');
                 renderDropdownJurusan(); renderDropdownKategori(); renderDropdownDosen(); saveDataLocally(); renderKatalog();
                 if (!document.getElementById('petugasPanelModal')?.classList.contains('hidden')) { renderAdminPeminjaman(); renderAdminKalender(); }
                 updateSyncStatus('<i class="fas fa-check-circle text-green-500 mr-1.5"></i> <span>Terhubung ke Sheet</span>', 'text-green-600 dark:text-green-400');
             } catch (err) {
-                updateSyncStatus('<i class="fas fa-exclamation-triangle text-amber-500 mr-1.5"></i> <span>Mode Lokal</span>', 'text-amber-500');
+                console.error('Sync Cloud Error:', err);
+                const isFileProto = window.location.protocol === 'file:';
+                lastCloudErrorMsg = isFileProto
+                    ? 'Halaman dibuka dari folder lokal (file://). Browser memblokir koneksi ke Google Sheet dari file:// — silakan buka lewat GitHub Pages (https://).'
+                    : (err?.name === 'AbortError'
+                        ? 'Waktu koneksi habis (>25 detik). Server Google Apps Script lambat merespon, klik Sinkronkan untuk mencoba lagi.'
+                        : (err?.message || 'Tidak dapat terhubung ke server Google Apps Script.'));
+                const diagBox = document.getElementById('settingDiagnosticBox');
+                if (diagBox) {
+                    diagBox.innerHTML = `<i class="fas fa-exclamation-circle mr-1"></i> <strong>Detail Error Koneksi:</strong> ${esc(lastCloudErrorMsg)}`;
+                    diagBox.classList.remove('hidden');
+                }
+                if (!quiet) {
+                    updateSyncStatus('<i class="fas fa-exclamation-triangle text-amber-500 mr-1.5"></i> <span>Mode Lokal (Cek)</span>', 'text-amber-500');
+                }
             } finally { isSyncing = false; }
         }
         async function sendPayloadToCloud(payload) {
@@ -1044,16 +1222,73 @@
             if (res && res.status === 'error') throw new Error(res.message || 'Error Apps Script');
             return res;
         }
-        async function pushToCloud() {
+        let pushQueuePromise = Promise.resolve(true);
+        function pushToCloud(scopes = ['inventaris']) {
+            const scopeList = Array.isArray(scopes) ? scopes : [scopes];
+            pushQueuePromise = pushQueuePromise.then(() => executePushToCloud(scopeList)).catch(() => false);
+            return pushQueuePromise;
+        }
+        async function executePushToCloud(scopeList) {
+            isPushing = true;
             updateSyncStatus('<i class="fas fa-arrow-up text-blue-500 mr-1.5"></i> <span>Menyimpan ke Sheet...</span>', 'text-blue-500');
             try {
-                await sendPayloadToCloud({ action: 'sync_all', sheetId: getActiveSheetId(), inventaris: dataAlatLab, peminjaman: dataPeminjaman, jurusan: dataJurusan, kategori: dataKategori, dosen: dataDosen });
+                const includeAll = scopeList.includes('all');
+                const includePinjam = includeAll || scopeList.includes('peminjaman');
+                const includeInv = includeAll || scopeList.includes('inventaris');
+                const includeJur = includeAll || scopeList.includes('jurusan');
+                const includeKat = includeAll || scopeList.includes('kategori');
+                const includeDsn = includeAll || scopeList.includes('dosen');
+
+                const needFreshPull = (!hasSyncedFromCloud && !includeAll) || (includePinjam && (Date.now() - lastCloudPullTs > 6000));
+                if (needFreshPull) {
+                    const latestCloud = await fetchCloudWithFallback(getActiveScriptUrl(), getActiveSheetId());
+                    const latestPinjamRaw = latestCloud.peminjaman || latestCloud.pinjam;
+                    if (Array.isArray(latestPinjamRaw)) {
+                        dataPeminjaman = mergePeminjamanWithCloud(latestPinjamRaw);
+                        saveDataLocally();
+                        if (!document.getElementById('petugasPanelModal')?.classList.contains('hidden')) {
+                            renderAdminPeminjaman();
+                            renderAdminKalender();
+                        }
+                    } else if (includePinjam) {
+                        throw new Error('Gagal memverifikasi data peminjaman terbaru di Sheet');
+                    }
+                    hasSyncedFromCloud = true;
+                    lastCloudPullTs = Date.now();
+                }
+
+                const payload = { action: 'sync_all', sheetId: getActiveSheetId() };
+                if (includePinjam && Array.isArray(dataPeminjaman) && dataPeminjaman.length > 0) {
+                    payload.peminjaman = dataPeminjaman;
+                }
+
+                if (includeInv && Array.isArray(dataAlatLab) && dataAlatLab.length > 0) payload.inventaris = dataAlatLab;
+                if (includeJur && Array.isArray(dataJurusan) && dataJurusan.length > 0) payload.jurusan = dataJurusan;
+                if (includeKat && Array.isArray(dataKategori) && dataKategori.length > 0) payload.kategori = dataKategori;
+                if (includeDsn && Array.isArray(dataDosen) && dataDosen.length > 0) payload.dosen = dataDosen;
+
+                const hasSomethingToSend = payload.peminjaman || payload.inventaris || payload.jurusan || payload.kategori || payload.dosen;
+                if (hasSomethingToSend) {
+                    await sendPayloadToCloud(payload);
+                }
+
+                lastCloudPullTs = Date.now();
+                if (includePinjam) {
+                    dirtyPinjamMap.clear();
+                    deletedPinjamIds.clear();
+                }
+
                 updateSyncStatus('<i class="fas fa-check-circle text-green-500 mr-1.5"></i> <span>Tersimpan di Sheet</span>', 'text-green-600 dark:text-green-400');
                 return true;
             } catch (err) {
                 console.error('Gagal pushToCloud:', err);
                 updateSyncStatus('<i class="fas fa-exclamation-circle text-amber-500 mr-1.5"></i> <span>Tersimpan Lokal</span>', 'text-amber-500');
+                if (scopeList.includes('peminjaman')) {
+                    showToast('Koneksi ke Sheet terganggu. Perubahan ditahan lokal agar tidak menimpa data di Sheet.', 'error');
+                }
                 return false;
+            } finally {
+                isPushing = false;
             }
         }
         function saveDataLocally() {
@@ -1095,18 +1330,18 @@
         function tambahJurusanAdmin() {
             const inp = document.getElementById('inputNewJurusan'), v = (inp?.value || '').trim(); if (!v) return;
             if (dataJurusan.some(j => j.toLowerCase() === v.toLowerCase())) return showToast('Jurusan sudah ada!', 'error');
-            dataJurusan.push(v); inp.value = ''; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(); showToast(`Jurusan "${v}" ditambahkan!`, 'success');
+            dataJurusan.push(v); inp.value = ''; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(['jurusan']); showToast(`Jurusan "${v}" ditambahkan!`, 'success');
         }
         function simpanEditJurusan(idx) {
             const v = (document.getElementById(`editJurusanInput_${idx}`)?.value || '').trim(); if (!v) return showToast('Nama jurusan tidak boleh kosong!', 'error');
-            dataJurusan[idx] = v; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(); showToast(`Jurusan diperbarui menjadi "${v}"!`, 'success');
+            dataJurusan[idx] = v; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(['jurusan']); showToast(`Jurusan diperbarui menjadi "${v}"!`, 'success');
         }
         function hapusJurusanAdmin(idx) {
             if (dataJurusan.length <= 1) return showToast('Minimal sisakan 1 jurusan!', 'error');
-            const h = dataJurusan.splice(idx, 1)[0]; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(); showToast(`Jurusan "${h}" dihapus.`, 'info');
+            const h = dataJurusan.splice(idx, 1)[0]; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(['jurusan']); showToast(`Jurusan "${h}" dihapus.`, 'info');
         }
-        function resetJurusanDefault() { dataJurusan = [...defaultJurusan]; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(); showToast('Daftar jurusan dikembalikan ke default.', 'info'); }
-        function ubahJurusanPeminjamAdmin(idx, val) { if (!dataPeminjaman[idx]) return; dataPeminjaman[idx].prodi = val; saveDataLocally(); pushToCloud(); showToast(`Jurusan ${dataPeminjaman[idx].nama} diubah ke ${val}`, 'success'); }
+        function resetJurusanDefault() { dataJurusan = [...defaultJurusan]; renderDropdownJurusan(); renderAdminJurusan(); saveDataLocally(); pushToCloud(['jurusan']); showToast('Daftar jurusan dikembalikan ke default.', 'info'); }
+        function ubahJurusanPeminjamAdmin(idx, val) { if (!dataPeminjaman[idx]) return; dataPeminjaman[idx].prodi = val; if (dataPeminjaman[idx].idPinjam) dirtyPinjamMap.set(dataPeminjaman[idx].idPinjam, JSON.parse(JSON.stringify(dataPeminjaman[idx]))); saveDataLocally(); pushToCloud(['peminjaman']); showToast(`Jurusan ${dataPeminjaman[idx].nama} diubah ke ${val}`, 'success'); }
 
         function renderDropdownKategori() {
             const f = document.getElementById('categoryFilter');
@@ -1128,19 +1363,19 @@
         function tambahKategoriAdmin() {
             const inp = document.getElementById('inputNewKategori'), v = (inp?.value || '').trim(); if (!v) return;
             if (dataKategori.some(k => k.toLowerCase() === v.toLowerCase())) return showToast('Kategori sudah ada!', 'error');
-            dataKategori.push(v); inp.value = ''; renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); saveDataLocally(); pushToCloud(); showToast(`Kategori "${v}" ditambahkan!`, 'success');
+            dataKategori.push(v); inp.value = ''; renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); saveDataLocally(); pushToCloud(['kategori']); showToast(`Kategori "${v}" ditambahkan!`, 'success');
         }
         function simpanEditKategori(idx) {
             const v = (document.getElementById(`editKategoriInput_${idx}`)?.value || '').trim(); if (!v) return showToast('Nama kategori tidak boleh kosong!', 'error');
             const lama = dataKategori[idx]; dataKategori[idx] = v; dataAlatLab.forEach(a => { if (a.Kategori === lama) a.Kategori = v; });
-            renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); renderKatalog(); saveDataLocally(); pushToCloud(); showToast(`Kategori diperbarui menjadi "${v}"!`, 'success');
+            renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); renderKatalog(); saveDataLocally(); pushToCloud(['kategori', 'inventaris']); showToast(`Kategori diperbarui menjadi "${v}"!`, 'success');
         }
         function hapusKategoriAdmin(idx) {
             if (dataKategori.length <= 1) return showToast('Minimal sisakan 1 kategori!', 'error');
-            const h = dataKategori.splice(idx, 1)[0]; renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); saveDataLocally(); pushToCloud(); showToast(`Kategori "${h}" dihapus.`, 'info');
+            const h = dataKategori.splice(idx, 1)[0]; renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); saveDataLocally(); pushToCloud(['kategori']); showToast(`Kategori "${h}" dihapus.`, 'info');
         }
-        function resetKategoriDefault() { dataKategori = [...defaultKategori]; renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); saveDataLocally(); pushToCloud(); showToast('Daftar kategori dikembalikan ke default.', 'info'); }
-        function ubahKategoriAdmin(idx, val) { if (!dataAlatLab[idx]) return; dataAlatLab[idx].Kategori = val; saveDataLocally(); pushToCloud(); renderKatalog(); showToast(`Kategori ${dataAlatLab[idx].Nama_Alat} diubah ke ${val}`, 'success'); }
+        function resetKategoriDefault() { dataKategori = [...defaultKategori]; renderDropdownKategori(); renderAdminKategori(); renderAdminStok(); saveDataLocally(); pushToCloud(['kategori']); showToast('Daftar kategori dikembalikan ke default.', 'info'); }
+        function ubahKategoriAdmin(idx, val) { if (!dataAlatLab[idx]) return; dataAlatLab[idx].Kategori = val; saveDataLocally(); pushToCloud(['inventaris']); renderKatalog(); showToast(`Kategori ${dataAlatLab[idx].Nama_Alat} diubah ke ${val}`, 'success'); }
 
         function renderDropdownDosen() {
             const el = document.getElementById('inputDosen'); if (!el) return;
@@ -1174,17 +1409,17 @@
         function tambahDosenAdmin() {
             const inp = document.getElementById('inputNewDosen'), v = (inp?.value || '').trim(); if (!v) return;
             if (dataDosen.some(d => d.toLowerCase() === v.toLowerCase())) return showToast('Nama dosen sudah ada!', 'error');
-            dataDosen.push(v); inp.value = ''; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast(`Dosen "${v}" ditambahkan!`, 'success');
+            dataDosen.push(v); inp.value = ''; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(['dosen']); showToast(`Dosen "${v}" ditambahkan!`, 'success');
         }
         function simpanEditDosen(idx) {
             const v = (document.getElementById(`editDosenInput_${idx}`)?.value || '').trim(); if (!v) return showToast('Nama dosen tidak boleh kosong!', 'error');
-            dataDosen[idx] = v; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast(`Nama dosen diperbarui menjadi "${v}"!`, 'success');
+            dataDosen[idx] = v; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(['dosen']); showToast(`Nama dosen diperbarui menjadi "${v}"!`, 'success');
         }
         function hapusDosenAdmin(idx) {
             if (dataDosen.length <= 1) return showToast('Minimal sisakan 1 pilihan dosen!', 'error');
-            const h = dataDosen.splice(idx, 1)[0]; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast(`Dosen "${h}" dihapus.`, 'info');
+            const h = dataDosen.splice(idx, 1)[0]; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(['dosen']); showToast(`Dosen "${h}" dihapus.`, 'info');
         }
-        function resetDosenDefault() { dataDosen = [...defaultDosen]; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(); showToast('Daftar dosen dikembalikan ke default.', 'info'); }
+        function resetDosenDefault() { dataDosen = [...defaultDosen]; renderDropdownDosen(); renderAdminDosen(); saveDataLocally(); pushToCloud(['dosen']); showToast('Daftar dosen dikembalikan ke default.', 'info'); }
 
         // ======= TANGGAL, JAM & STOK REAL-TIME (HANYA YANG SUDAH ACC) =======
         function normalizeDateStr(r) {
@@ -1392,6 +1627,9 @@
                 const res = await sendPayloadToCloud({ action: 'add_peminjaman', sheetId: getActiveSheetId(), peminjamanBaru: pendingLoanDraft });
                 if (res && res.status === 'success') ok = true;
             } catch (err) { console.error('Gagal add_peminjaman:', err); }
+            if (!ok && pendingLoanDraft?.idPinjam) {
+                unsyncedNewPinjamMap.set(String(pendingLoanDraft.idPinjam).trim(), JSON.parse(JSON.stringify(pendingLoanDraft)));
+            }
             dataPeminjaman.unshift(pendingLoanDraft); saveDataLocally();
             if (btn) { btn.disabled = false; btn.textContent = 'Konfirmasi Pinjam'; }
             if (ok) updateSyncStatus('<i class="fas fa-check-circle text-green-500 mr-1.5"></i> <span>Tersimpan di Sheet</span>', 'text-green-600 dark:text-green-400');
@@ -1526,15 +1764,31 @@
         function resetSheetSettings() { localStorage.setItem(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL); localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SHEET_ID); loadSheetSettingsToForm(); showToast('Dikembalikan ke default.', 'info'); testSheetConnection(); }
         async function testSheetConnection() {
             const b = document.getElementById('settingConnectionBadge');
+            const diagBox = document.getElementById('settingDiagnosticBox');
             if (b) { b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 shrink-0 w-fit'; b.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menguji...'; }
             try {
                 const json = await fetchCloudWithFallback(document.getElementById('inputSettingScriptUrl').value.trim() || getActiveScriptUrl(), document.getElementById('inputSettingSheetId').value.trim() || getActiveSheetId());
-                if (json && !json.error) { b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 shrink-0 w-fit'; b.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Terhubung (${(json.inventaris || json.alat || []).length} Item)`; showToast('Koneksi aktif!', 'success'); }
-                else throw new Error('Err');
-            } catch (e) { b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 shrink-0 w-fit'; b.innerHTML = '<i class="fas fa-times-circle mr-1"></i> Gagal Terhubung'; showToast('Gagal terhubung ke Sheet.', 'error'); }
+                if (json && !json.error) {
+                    lastCloudErrorMsg = '';
+                    if (diagBox) diagBox.classList.add('hidden');
+                    b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 shrink-0 w-fit';
+                    b.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Terhubung (${(json.inventaris || json.alat || []).length} Item)`;
+                    showToast('Koneksi aktif!', 'success');
+                } else throw new Error(json?.error || 'Respon tidak valid');
+            } catch (e) {
+                const msg = e?.message || 'Gagal terhubung ke Sheet.';
+                lastCloudErrorMsg = msg;
+                if (diagBox) {
+                    diagBox.innerHTML = `<i class="fas fa-exclamation-circle mr-1"></i> <strong>Detail Error Koneksi:</strong> ${esc(msg)}`;
+                    diagBox.classList.remove('hidden');
+                }
+                b.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 shrink-0 w-fit';
+                b.innerHTML = '<i class="fas fa-times-circle mr-1"></i> Gagal Terhubung';
+                showToast('Gagal terhubung ke Sheet. Lihat detail error di atas.', 'error');
+            }
         }
         async function forcePullFromSheet() { await syncWithCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderAdminStok(); renderAdminJurusan(); renderAdminKategori(); renderAdminDosen(); showToast('Data berhasil ditarik dari Sheet!', 'success'); }
-        async function forcePushToSheet() { const ok = await pushToCloud(); showToast(ok ? 'Data berhasil dikirim ke Sheet!' : 'Gagal mengirim ke Sheet!', ok ? 'success' : 'error'); }
+        async function forcePushToSheet() { const ok = await pushToCloud(['all']); showToast(ok ? 'Data berhasil dikirim ke Sheet!' : 'Gagal mengirim ke Sheet!', ok ? 'success' : 'error'); }
         function exportBackupJson() {
             const url = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), inventaris: dataAlatLab, peminjaman: dataPeminjaman, jurusan: dataJurusan, kategori: dataKategori, dosen: dataDosen }, null, 2)], { type: 'application/json' }));
             const a = document.createElement('a'); a.href = url; a.download = `backup-lab-fikomm-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast('File Backup JSON diunduh!', 'success');
@@ -1701,7 +1955,8 @@
             }
 
             item.qty = nextQty;
-            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
+            if (pj.idPinjam) dirtyPinjamMap.set(pj.idPinjam, JSON.parse(JSON.stringify(pj)));
+            saveDataLocally(); pushToCloud(['peminjaman']); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
             openDetailPeminjamanModal(pjIdx);
             showToast(`Jumlah "${item.nama}" diubah menjadi ${nextQty} unit.`, 'success');
         }
@@ -1715,7 +1970,8 @@
                 return showToast('Minimal harus ada 1 item di dalam peminjaman! Gunakan tombol Tolak/Batalkan/Hapus jika ingin membatalkan seluruh peminjaman.', 'error');
             }
             const removed = pj.items.splice(itemIdx, 1)[0];
-            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
+            if (pj.idPinjam) dirtyPinjamMap.set(pj.idPinjam, JSON.parse(JSON.stringify(pj)));
+            saveDataLocally(); pushToCloud(['peminjaman']); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
             openDetailPeminjamanModal(pjIdx);
             showToast(`"${removed.nama}" dihapus dari daftar pinjaman ${pj.nama}.`, 'info');
         }
@@ -1754,7 +2010,8 @@
                 pj.items.push({ id: alat.ID_Alat, nama: alat.Nama_Alat, kategori: alat.Kategori || 'Umum', qty: addQty });
             }
 
-            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
+            if (pj.idPinjam) dirtyPinjamMap.set(pj.idPinjam, JSON.parse(JSON.stringify(pj)));
+            saveDataLocally(); pushToCloud(['peminjaman']); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
             openDetailPeminjamanModal(pjIdx);
             showToast(`"${alat.Nama_Alat}" (${addQty} unit) berhasil ditambahkan ke pinjaman ${pj.nama}!`, 'success');
         }
@@ -1891,19 +2148,19 @@
                 });
                 if (item.qty > maxU - used) return showToast(`Gagal ACC! ${item.nama} sudah penuh di jadwal tersebut.`, 'error');
             }
-            pj.status = 'Sedang Dipinjam'; closeDetailPeminjamanModal(); saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminStok(); renderKatalog();
+            pj.status = 'Sedang Dipinjam'; if (pj.idPinjam) dirtyPinjamMap.set(pj.idPinjam, JSON.parse(JSON.stringify(pj))); closeDetailPeminjamanModal(); saveDataLocally(); pushToCloud(['peminjaman']); renderAdminPeminjaman(); renderAdminStok(); renderKatalog();
             showToast(`Peminjaman ${pj.nama} berhasil disetujui (ACC)!`, 'success');
         }
         function batalAccPeminjaman(idx, targetStatus, alasan) {
             const pj = dataPeminjaman[idx]; if (!pj) return;
             if (targetStatus === 'Menunggu Konfirmasi') { pj.status = 'Menunggu Konfirmasi'; pj.catatanKembali = ''; showToast(`ACC dibatalkan. Peminjaman ${pj.nama} kembali ke Menunggu Konfirmasi.`, 'info'); }
             else { pj.status = 'Dibatalkan'; pj.catatanKembali = alasan ? `Dibatalkan oleh petugas: ${alasan}` : 'Dibatalkan oleh petugas setelah ACC'; showToast(`Peminjaman ${pj.nama} berhasil dibatalkan.`, 'info'); }
-            closeDetailPeminjamanModal(); saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminStok(); renderKatalog();
+            if (pj.idPinjam) dirtyPinjamMap.set(pj.idPinjam, JSON.parse(JSON.stringify(pj))); closeDetailPeminjamanModal(); saveDataLocally(); pushToCloud(['peminjaman']); renderAdminPeminjaman(); renderAdminStok(); renderKatalog();
         }
         function tolakPeminjaman(idx, alasan) {
             const pj = dataPeminjaman[idx]; if (!pj) return;
-            pj.status = 'Ditolak'; pj.catatanKembali = alasan ? `Ditolak oleh petugas: ${alasan}` : 'Ditolak oleh petugas'; closeDetailPeminjamanModal();
-            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderKatalog();
+            pj.status = 'Ditolak'; pj.catatanKembali = alasan ? `Ditolak oleh petugas: ${alasan}` : 'Ditolak oleh petugas'; if (pj.idPinjam) dirtyPinjamMap.set(pj.idPinjam, JSON.parse(JSON.stringify(pj))); closeDetailPeminjamanModal();
+            saveDataLocally(); pushToCloud(['peminjaman']); renderAdminPeminjaman(); renderKatalog();
             showToast(`Pengajuan ${pj.nama} berhasil ditolak.`, 'info');
         }
         function openReturnModal(idx) {
@@ -1923,12 +2180,16 @@
                 if (alat) { alat.Kondisi = k; if (k === 'Digunakan Kegiatan Fakultas') { const td = new Date().toISOString().slice(0, 10); if (!alat.Tanggal_Fakultas_Mulai) alat.Tanggal_Fakultas_Mulai = td; if (!alat.Tanggal_Fakultas_Selesai) alat.Tanggal_Fakultas_Selesai = td; } else { alat.Tanggal_Fakultas_Mulai = ''; alat.Tanggal_Fakultas_Selesai = ''; } }
             });
             pj.status = 'Dikembalikan'; pj.catatanKembali = cat;
-            closeReturnModal(); closeDetailPeminjamanModal(); saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminStok(); renderKatalog();
+            if (pj.idPinjam) dirtyPinjamMap.set(pj.idPinjam, JSON.parse(JSON.stringify(pj)));
+            closeReturnModal(); closeDetailPeminjamanModal(); saveDataLocally(); pushToCloud(['peminjaman', 'inventaris']); renderAdminPeminjaman(); renderAdminStok(); renderKatalog();
             showToast('Pengembalian barang berhasil dikonfirmasi!', 'success');
         }
         function hapusPeminjaman(idx) {
-            if (!dataPeminjaman[idx]) return; dataPeminjaman.splice(idx, 1); closeDetailPeminjamanModal();
-            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminStok(); renderKatalog(); showToast('Data peminjaman dihapus.', 'info');
+            if (!dataPeminjaman[idx]) return;
+            const delId = String(dataPeminjaman[idx].idPinjam || '').trim();
+            if (delId) { deletedPinjamIds.add(delId); dirtyPinjamMap.delete(delId); unsyncedNewPinjamMap.delete(delId); }
+            dataPeminjaman.splice(idx, 1); closeDetailPeminjamanModal();
+            saveDataLocally(); pushToCloud(['peminjaman']); renderAdminPeminjaman(); renderAdminStok(); renderKatalog(); showToast('Data peminjaman dihapus.', 'info');
         }
 
         // ======= KALENDER JADWAL PETUGAS =======
@@ -2094,7 +2355,7 @@
             if (target < 0 || target >= dataAlatLab.length) return;
             const [item] = dataAlatLab.splice(idx, 1);
             dataAlatLab.splice(target, 0, item);
-            saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog();
+            saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderKatalog();
             showToast(`Urutan "${item.Nama_Alat}" dipindah ke posisi #${target + 1}.`, 'success');
         }
         function pindahPosisiAlatAdmin(idx, rawPos) {
@@ -2105,7 +2366,7 @@
             if (target === idx) { renderAdminStok(); return; }
             const [item] = dataAlatLab.splice(idx, 1);
             dataAlatLab.splice(target, 0, item);
-            saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog();
+            saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderKatalog();
             showToast(`"${item.Nama_Alat}" dipindah ke urutan #${pos}.`, 'success');
         }
         function urutkanAlatOtomatis(mode) {
@@ -2116,7 +2377,7 @@
                 dataAlatLab.sort((a, b) => (a.Kategori || '').localeCompare(b.Kategori || '', 'id') || (a.Nama_Alat || '').localeCompare(b.Nama_Alat || '', 'id'));
                 showToast('Tata letak katalog dikelompokkan berdasarkan Kategori.', 'success');
             }
-            saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog();
+            saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderKatalog();
         }
         function onDragStartAlat(e, idx) {
             draggedAlatIdx = idx;
@@ -2138,7 +2399,7 @@
             const [moved] = dataAlatLab.splice(draggedAlatIdx, 1);
             dataAlatLab.splice(targetIdx, 0, moved);
             draggedAlatIdx = null;
-            saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog();
+            saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderKatalog();
             showToast(`"${moved.Nama_Alat}" dipindah ke urutan #${targetIdx + 1}.`, 'success');
         }
         function onDragEndAlat(e) {
@@ -2157,18 +2418,18 @@
             const oldId = alat.ID_Alat;
             alat.ID_Alat = newId;
             cart.forEach(c => { if (sameId(c.id, oldId)) c.id = newId; });
-            saveDataLocally(); pushToCloud(); renderAdminStok(); renderAdminKalender(); renderKatalog();
+            saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderAdminKalender(); renderKatalog();
             showToast(`ID "${alat.Nama_Alat}" diubah dari ${oldId} menjadi ${newId}.`, 'success');
         }
-        function ubahStokAdmin(idx, d) { if (!dataAlatLab[idx]) return; dataAlatLab[idx].Stok_Tersedia = Math.max(0, (Number(dataAlatLab[idx].Stok_Tersedia) || 0) + d); saveDataLocally(); pushToCloud(); renderAdminStok(); renderKatalog(); }
+        function ubahStokAdmin(idx, d) { if (!dataAlatLab[idx]) return; dataAlatLab[idx].Stok_Tersedia = Math.max(0, (Number(dataAlatLab[idx].Stok_Tersedia) || 0) + d); saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderKatalog(); }
         function ubahKondisiAdmin(idx, k) {
             const a = dataAlatLab[idx]; if (!a) return; a.Kondisi = k;
             if (k === 'Digunakan Kegiatan Fakultas') { const td = new Date().toISOString().slice(0, 10); if (!a.Tanggal_Fakultas_Mulai) a.Tanggal_Fakultas_Mulai = td; if (!a.Tanggal_Fakultas_Selesai) a.Tanggal_Fakultas_Selesai = td; }
             else { a.Tanggal_Fakultas_Mulai = ''; a.Tanggal_Fakultas_Selesai = ''; }
-            saveDataLocally(); pushToCloud(); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast(`Status ${a.Nama_Alat} diubah ke ${k}`, 'success');
+            saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast(`Status ${a.Nama_Alat} diubah ke ${k}`, 'success');
         }
-        function ubahTanggalFakultasAdmin(idx, f, v) { const a = dataAlatLab[idx]; if (!a) return; a[f] = v; if (f === 'Tanggal_Fakultas_Mulai' && (!a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Selesai < v)) a.Tanggal_Fakultas_Selesai = v; saveDataLocally(); pushToCloud(); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast('Tanggal kegiatan fakultas diperbarui.', 'success'); }
-        function hapusAlatAdmin(idx) { const n = dataAlatLab[idx]?.Nama_Alat || 'Item'; dataAlatLab.splice(idx, 1); saveDataLocally(); pushToCloud(); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast(`${n} dihapus dari katalog.`, 'info'); }
+        function ubahTanggalFakultasAdmin(idx, f, v) { const a = dataAlatLab[idx]; if (!a) return; a[f] = v; if (f === 'Tanggal_Fakultas_Mulai' && (!a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Selesai < v)) a.Tanggal_Fakultas_Selesai = v; saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast('Tanggal kegiatan fakultas diperbarui.', 'success'); }
+        function hapusAlatAdmin(idx) { const n = dataAlatLab[idx]?.Nama_Alat || 'Item'; dataAlatLab.splice(idx, 1); saveDataLocally(); pushToCloud(['inventaris']); renderAdminStok(); renderAdminKalender(); renderKatalog(); showToast(`${n} dihapus dari katalog.`, 'info'); }
         function prepareTambahAlatForm(force = false) {
             const i = document.getElementById('newId'); if (!i) return;
             if (!force && i.value.trim()) return;
@@ -2184,13 +2445,14 @@
             if (dataAlatLab.some(a => sameId(a.ID_Alat, customId))) return showToast(`ID "${customId}" sudah digunakan! Silakan ganti ID lain.`, 'error');
             const kondisi = document.getElementById('newKondisi')?.value || 'Baik', td = new Date().toISOString().slice(0, 10);
             dataAlatLab.push({ ID_Alat: customId, Nama_Alat: nama, Kategori: document.getElementById('newKategori')?.value, Stok_Tersedia: Number(document.getElementById('newStok')?.value) || 1, Kondisi: kondisi, Gambar_URL: document.getElementById('newGambar')?.value.trim(), Spesifikasi: document.getElementById('newSpek')?.value.trim(), Tanggal_Fakultas_Mulai: kondisi === 'Digunakan Kegiatan Fakultas' ? td : '', Tanggal_Fakultas_Selesai: kondisi === 'Digunakan Kegiatan Fakultas' ? td : '' });
-            document.getElementById('formTambahAlat').reset(); prepareTambahAlatForm(true); previewNewImage(); saveDataLocally(); pushToCloud(); renderKatalog(); switchAdminTab('tab-stok'); showToast(`${nama} (${customId}) berhasil ditambahkan!`, 'success');
+            document.getElementById('formTambahAlat').reset(); prepareTambahAlatForm(true); previewNewImage(); saveDataLocally(); pushToCloud(['inventaris']); renderKatalog(); switchAdminTab('tab-stok'); showToast(`${nama} (${customId}) berhasil ditambahkan!`, 'success');
         }
 
         // ======= UI HELPER =======
         function toggleMobileSidebar() { const sb = document.getElementById('mainSidebar'), bd = document.getElementById('mobileSidebarBackdrop'); if (!sb || !bd) return; if (sb.classList.contains('-translate-x-full')) { sb.classList.remove('-translate-x-full'); sb.classList.add('translate-x-0'); bd.classList.remove('hidden'); } else closeMobileSidebar(); }
         function closeMobileSidebar() { const sb = document.getElementById('mainSidebar'), bd = document.getElementById('mobileSidebarBackdrop'); if (sb) { sb.classList.add('-translate-x-full'); sb.classList.remove('translate-x-0'); } if (bd) bd.classList.add('hidden'); }
-        function toggleTheme() { const h = document.documentElement, d = h.classList.contains('dark'); h.classList.toggle('dark', !d); h.classList.toggle('light', d); }
+        function toggleTheme() { const h = document.documentElement, d = h.classList.contains('dark'); h.classList.toggle('dark', !d); h.classList.toggle('light', d); localStorage.setItem('fikomm_theme', !d ? 'dark' : 'light'); }
+        if (localStorage.getItem('fikomm_theme') === 'dark') { document.documentElement.classList.add('dark'); document.documentElement.classList.remove('light'); }
         function showToast(msg, type = 'info') {
             document.getElementById('fikommToast')?.remove();
             const t = document.createElement('div'); t.id = 'fikommToast';
@@ -2200,6 +2462,11 @@
         }
 
         window.addEventListener('DOMContentLoaded', initApp);
+        setInterval(() => {
+            if (!document.hidden && !document.getElementById('petugasPanelModal')?.classList.contains('hidden')) {
+                syncWithCloud(true);
+            }
+        }, 45000);
     </script>
 </body>
 </html>
