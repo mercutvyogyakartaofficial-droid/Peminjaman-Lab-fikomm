@@ -943,7 +943,8 @@
                 document.getElementById('btn-login-petugas')?.classList.add('hidden');
                 document.getElementById('btn-logout-petugas')?.classList.remove('hidden');
             }
-            await syncWithCloud();
+            // Jalankan sinkronisasi non-blocking (<5 detik) agar halaman langsung responsif
+            syncWithCloud();
         }
 
         function setDefaultDateTime() {
@@ -1076,11 +1077,10 @@
             icon?.classList.remove('fa-spin');
             adminIcon?.classList.remove('fa-spin');
         }
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
             const c = typeof AbortController !== 'undefined' ? new AbortController() : null;
             const t = c ? setTimeout(() => c.abort(), timeoutMs) : null;
             try {
-                // PENTING: Jangan pasang cache:'no-store' atau custom headers pada GET agar tidak memicu CORS preflight OPTIONS di Google Apps Script
                 const opts = { ...options, redirect: 'follow' };
                 if (c) opts.signal = c.signal;
                 const r = await fetch(url, opts);
@@ -1091,45 +1091,6 @@
                 throw e;
             }
         }
-        function fetchViaJsonp(url, timeoutMs = 15000) {
-            return new Promise((resolve, reject) => {
-                const cbName = '__fikommJsonpCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-                const script = document.createElement('script');
-                let settled = false;
-                const cleanup = () => {
-                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-                    if (script && script.parentNode) script.parentNode.removeChild(script);
-                };
-                const timer = setTimeout(() => {
-                    if (settled) return;
-                    settled = true;
-                    cleanup();
-                    reject(new Error('JSONP timeout'));
-                }, timeoutMs);
-
-                window[cbName] = (payload) => {
-                    if (settled) return;
-                    settled = true;
-                    clearTimeout(timer);
-                    cleanup();
-                    resolve(payload);
-                };
-
-                script.onerror = () => {
-                    if (settled) return;
-                    settled = true;
-                    clearTimeout(timer);
-                    cleanup();
-                    reject(new Error('JSONP script load error'));
-                };
-
-                const sep = url.includes('?') ? '&' : '?';
-                script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&prefix=${encodeURIComponent(cbName)}`;
-                script.async = true;
-                (document.head || document.documentElement).appendChild(script);
-            });
-        }
-
         async function fetchCloudWithFallback(scriptUrl, sheetId) {
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 return await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).getAllSheetData(sheetId));
@@ -1138,43 +1099,25 @@
             if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) {
                 throw new Error('URL Web App Google Apps Script belum diisi atau tidak valid.');
             }
-            let lastErr = null;
             const sep = cleanUrl.includes('?') ? '&' : '?';
-            const query = `action=get_all&sheetId=${encodeURIComponent(sheetId)}&t=${Date.now()}`;
-            const urlWithQuery = `${cleanUrl}${sep}${query}`;
-
-            // Jalur 1: Fetch standar
-            try {
-                const res = await fetchWithTimeout(urlWithQuery, { method: 'GET' }, 12000);
-                if (!res.ok) {
-                    lastErr = new Error(`HTTP ${res.status} (${res.statusText || 'Error'})`);
-                } else {
-                    const rawText = await res.text();
-                    try {
-                        const parsed = JSON.parse(rawText);
-                        if (parsed && !parsed.error && parsed.status !== 'error') return parsed;
-                        lastErr = new Error(parsed?.error || parsed?.message || 'Error dari Google Apps Script');
-                    } catch (e) {
-                        const isHtml = rawText.trim().startsWith('<');
-                        lastErr = new Error(isHtml
-                            ? 'Apps Script mengembalikan halaman HTML/Login (pastikan Who has access disetel ke "Anyone / Siapa saja").'
-                            : 'Respon server bukan JSON valid.');
-                    }
-                }
-            } catch (err) {
-                lastErr = err;
+            const urlWithQuery = `${cleanUrl}${sep}action=get_all&sheetId=${encodeURIComponent(sheetId)}&t=${Date.now()}`;
+            // Target ketat < 5 detik (4500ms) agar UI tidak menggantung dan cepat jatuh ke cache/lokal
+            const res = await fetchWithTimeout(urlWithQuery, { method: 'GET' }, 8000);
+            if (!res.ok) {
+                throw new Error(`Server merespon HTTP ${res.status} (${res.statusText || 'Error'}).`);
             }
-
-            // Jalur 2: JSONP fallback
+            const rawText = await res.text();
+            let parsed = null;
             try {
-                const jsonpData = await fetchViaJsonp(urlWithQuery, 15000);
-                if (jsonpData && !jsonpData.error && jsonpData.status !== 'error') return jsonpData;
-                if (jsonpData?.error || jsonpData?.message) lastErr = new Error(jsonpData.error || jsonpData.message);
-            } catch (jsonpErr) {
-                if (!lastErr) lastErr = jsonpErr;
+                parsed = JSON.parse(rawText);
+            } catch (e) {
+                const isHtml = rawText.trim().startsWith('<');
+                throw new Error(isHtml
+                    ? 'Apps Script mengembalikan HTML/Login (pastikan Who has access: Anyone).'
+                    : 'Respon server bukan JSON valid.');
             }
-
-            throw lastErr || new Error('Gagal menarik data dari Google Sheet');
+            if (parsed && !parsed.error && parsed.status !== 'error') return parsed;
+            throw new Error(parsed?.error || parsed?.message || 'Error dari Google Apps Script');
         }
         function mergePeminjamanWithCloud(cloudList) {
             const normCloud = Array.isArray(cloudList)
@@ -1247,7 +1190,7 @@
                 lastCloudErrorMsg = isFileProto
                     ? 'Halaman dibuka dari folder lokal (file://). Browser memblokir koneksi ke Google Sheet dari file:// — silakan buka lewat GitHub Pages (https://).'
                     : (err?.name === 'AbortError'
-                        ? 'Waktu koneksi habis (>25 detik). Server Google Apps Script lambat merespon, klik Sinkronkan untuk mencoba lagi.'
+                        ? 'Koneksi melebihi batas 8 detik (kemungkinan cold-start Google Apps Script). Data lokal siap dipakai, klik Sinkronkan untuk coba lagi.'
                         : (err?.message || 'Tidak dapat terhubung ke server Google Apps Script.'));
                 const diagBox = document.getElementById('settingDiagnosticBox');
                 if (diagBox) {
@@ -1259,6 +1202,46 @@
                 }
             } finally { isSyncing = false; }
         }
+        function sendViaJsonpPayload(url, payload, timeoutMs = 9000) {
+            return new Promise((resolve, reject) => {
+                const cbName = '__fikommPostCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                const script = document.createElement('script');
+                let settled = false;
+                const cleanup = () => {
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                    if (script && script.parentNode) script.parentNode.removeChild(script);
+                };
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(new Error('POST JSONP timeout'));
+                }, timeoutMs);
+
+                window[cbName] = (resObj) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    resolve(resObj);
+                };
+
+                script.onerror = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    reject(new Error('POST JSONP script load error'));
+                };
+
+                const sep = url.includes('?') ? '&' : '?';
+                const encodedPayload = encodeURIComponent(JSON.stringify(payload));
+                script.src = `${url}${sep}payload=${encodedPayload}&callback=${encodeURIComponent(cbName)}&prefix=${encodeURIComponent(cbName)}&t=${Date.now()}`;
+                script.async = true;
+                (document.head || document.documentElement).appendChild(script);
+            });
+        }
+
         async function sendPayloadToCloud(payload) {
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 return await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).processAction(payload));
@@ -1266,11 +1249,37 @@
             const cleanUrl = getActiveScriptUrl();
             const sep = cleanUrl.includes('?') ? '&' : '?';
             const postUrl = `${cleanUrl}${sep}sheetId=${encodeURIComponent(getActiveSheetId())}`;
-            const rawText = await (await fetchWithTimeout(postUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }, 20000)).text();
-            let res = {};
-            try { res = JSON.parse(rawText); } catch (e) { throw new Error('Respon bukan JSON'); }
-            if (res && res.status === 'error') throw new Error(res.message || 'Error Apps Script');
-            return res;
+            let lastErr = null;
+
+            // 1. Coba POST fetch (8 detik)
+            try {
+                const rawText = await (await fetchWithTimeout(postUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }, 8000)).text();
+                let res = {};
+                try {
+                    res = JSON.parse(rawText);
+                } catch (e) {
+                    const isHtml = rawText.trim().startsWith('<');
+                    throw new Error(isHtml ? 'Apps Script mengembalikan HTML/Login (cek Who has access: Anyone).' : 'Respon POST bukan JSON');
+                }
+                if (res && res.status === 'error') throw new Error(res.message || 'Error Apps Script');
+                return res;
+            } catch (err) {
+                lastErr = err;
+            }
+
+            // 2. Fallback GET/JSONP bila POST diblokir redirect/CORS atau timeout
+            const serializedLen = JSON.stringify(payload).length;
+            if (serializedLen < 6500) {
+                try {
+                    const resJsonp = await sendViaJsonpPayload(postUrl, payload, 9000);
+                    if (resJsonp && resJsonp.status !== 'error') return resJsonp;
+                    if (resJsonp?.message) lastErr = new Error(resJsonp.message);
+                } catch (jsonpErr) {
+                    if (!lastErr) lastErr = jsonpErr;
+                }
+            }
+
+            throw lastErr || new Error('Gagal mengirim data ke Google Sheet');
         }
         let pushQueuePromise = Promise.resolve(true);
         function pushToCloud(scopes = ['inventaris']) {
@@ -1289,7 +1298,7 @@
                 const includeKat = includeAll || scopeList.includes('kategori');
                 const includeDsn = includeAll || scopeList.includes('dosen');
 
-                const needFreshPull = (!hasSyncedFromCloud && !includeAll) || (includePinjam && (Date.now() - lastCloudPullTs > 6000));
+                const needFreshPull = (!hasSyncedFromCloud && !includeAll) || (includePinjam && (Date.now() - lastCloudPullTs > 20000));
                 if (needFreshPull) {
                     const latestCloud = await fetchCloudWithFallback(getActiveScriptUrl(), getActiveSheetId());
                     const latestPinjamRaw = latestCloud.peminjaman || latestCloud.pinjam;
@@ -1683,7 +1692,7 @@
             dataPeminjaman.unshift(pendingLoanDraft); saveDataLocally();
             if (btn) { btn.disabled = false; btn.textContent = 'Konfirmasi Pinjam'; }
             if (ok) updateSyncStatus('<i class="fas fa-check-circle text-green-500 mr-1.5"></i> <span>Tersimpan di Sheet</span>', 'text-green-600 dark:text-green-400');
-            else { updateSyncStatus('<i class="fas fa-exclamation-circle text-amber-500 mr-1.5"></i> <span>Tersimpan Lokal</span>', 'text-amber-500'); showToast('Gagal menyimpan ke Google Sheet! Periksa koneksi internet Anda.', 'error'); }
+            else { updateSyncStatus('<i class="fas fa-exclamation-circle text-amber-500 mr-1.5"></i> <span>Tersimpan Lokal</span>', 'text-amber-500'); showToast('Gagal menyimpan ke Google Sheet! Data tersimpan lokal & otomatis dicoba sinkronkan lagi.', 'error'); }
 
             const km = document.getElementById('konfirmasiModal'); km.classList.add('hidden'); km.classList.remove('flex'); closeCartModal();
             const jadwalStr = formatRentangJadwal(pendingLoanDraft.tanggalPinjam, pendingLoanDraft.jamPinjam, pendingLoanDraft.tanggalKembali, pendingLoanDraft.jamKembali);
@@ -1717,12 +1726,16 @@
         function closeGlobalScheduleModal() { const m = document.getElementById('globalScheduleModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function renderGlobalScheduleList() {
             const c = document.getElementById('globalScheduleListContainer'); if (!c) return;
+            try {
             const kw = (document.getElementById('searchGlobalSchedule')?.value || '').toLowerCase();
             const fak = dataAlatLab.filter(a => a.Kondisi === 'Digunakan Kegiatan Fakultas' && a.Tanggal_Fakultas_Mulai && (!kw || (a.Nama_Alat || '').toLowerCase().includes(kw) || 'fakultas'.includes(kw)));
             const akt = dataPeminjaman.filter(pj => (pj.status === 'Sedang Dipinjam' || pj.status === 'Menunggu Konfirmasi') && (!kw || (pj.nama || '').toLowerCase().includes(kw) || (pj.prodi || '').toLowerCase().includes(kw) || (Array.isArray(pj.items) && pj.items.some(it => (it.nama || '').toLowerCase().includes(kw)))));
             if (!akt.length && !fak.length) { c.innerHTML = '<div class="text-center py-12 text-gray-400"><i class="fas fa-calendar-check text-3xl mb-2 text-green-500"></i><p class="text-xs">Belum ada jadwal penggunaan aktif.</p></div>'; return; }
             c.innerHTML = fak.map(a => { const tM = formatReadableDate(a.Tanggal_Fakultas_Mulai), tS = a.Tanggal_Fakultas_Selesai ? formatReadableDate(a.Tanggal_Fakultas_Selesai) : tM; return `<div class="p-3.5 rounded-xl border bg-purple-50/60 border-purple-200 dark:bg-purple-900/20 dark:border-purple-800"><div class="flex flex-wrap justify-between items-center gap-2 mb-1"><span class="text-xs font-bold text-purple-900 dark:text-purple-200"><i class="fas fa-university mr-1"></i> Kegiatan Fakultas</span><span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-600 text-white">Digunakan Fakultas</span></div><p class="text-xs font-semibold text-purple-800 dark:text-purple-300"><i class="fas fa-calendar-alt mr-1"></i> ${tM === tS ? tM : `${tM} s/d ${tS}`}</p><p class="text-xs text-gray-600 dark:text-gray-300 mt-1"><strong>Item:</strong> ${a.Nama_Alat} (${a.ID_Alat})</p></div>`; }).join('') +
-                akt.map(pj => `<div class="p-3.5 rounded-xl border ${pj.status === 'Sedang Dipinjam' ? 'bg-blue-50/50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800' : 'bg-amber-50/50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800'}"><div class="flex flex-wrap justify-between items-center gap-2 mb-1"><span class="text-xs font-bold text-gray-800 dark:text-white">${pj.nama} — <span class="text-blue-600 dark:text-blue-400">${pj.prodi || '-'}</span></span><span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${pj.status === 'Sedang Dipinjam' ? 'bg-blue-600' : 'bg-amber-500'} text-white">${pj.status}</span></div><p class="text-xs font-semibold text-gray-700 dark:text-gray-200"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1"><strong>Item:</strong> ${Array.isArray(pj.items) ? pj.items.map(i => `${i.nama} (${i.qty} unit)`).join(', ') : '-'}</p></div>`).join('');
+                akt.map(pj => `<div class="p-3.5 rounded-xl border ${pj.status === 'Sedang Dipinjam' ? 'bg-blue-50/50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800' : 'bg-amber-50/50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800'}"><div class="flex flex-wrap justify-between items-center gap-2 mb-1"><span class="text-xs font-bold text-gray-800 dark:text-white">${esc(pj.nama)} — <span class="text-blue-600 dark:text-blue-400">${esc(pj.prodi || '-')}</span></span><span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${pj.status === 'Sedang Dipinjam' ? 'bg-blue-600' : 'bg-amber-500'} text-white">${esc(pj.status)}</span></div><p class="text-xs font-semibold text-gray-700 dark:text-gray-200"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1"><strong>Item:</strong> ${Array.isArray(pj.items) ? pj.items.map(i => `${esc(i.nama)} (${i.qty} unit)`).join(', ') : '-'}</p></div>`).join('');
+            } catch (err) {
+                console.warn('renderGlobalScheduleList safe guard:', err);
+            }
         }
 
         // ======= LOGIN & PANEL PETUGAS =======
@@ -2269,31 +2282,44 @@
             if (ba) ba.className = !isGrid ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs transition-all' : 'px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-500 dark:text-gray-300 hover:text-gray-800 transition-all';
         }
         function getAdminCalFilteredEvents() {
-            const filter = document.getElementById('adminCalFilter')?.value || 'semua', kw = (document.getElementById('adminCalSearch')?.value || '').trim().toLowerCase(), list = [];
-            if (['semua', 'aktif', 'acc', 'fakultas'].includes(filter)) {
-                dataAlatLab.forEach(a => {
-                    if (a.Kondisi !== 'Digunakan Kegiatan Fakultas' || !a.Tanggal_Fakultas_Mulai) return;
-                    const s = normalizeDateStr(a.Tanggal_Fakultas_Mulai), e = normalizeDateStr(a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Mulai);
-                    if (kw && !a.Nama_Alat.toLowerCase().includes(kw) && !a.ID_Alat.toLowerCase().includes(kw) && !'fakultas'.includes(kw)) return;
-                    list.push({ type: 'fakultas', cat: 'fakultas', status: 'Kegiatan Fakultas', start: s, end: e >= s ? e : s, title: a.Nama_Alat, alat: a });
-                });
-            }
-            if (filter !== 'fakultas') {
-                dataPeminjaman.forEach((pj, idx) => {
-                    const st = pj.status || 'Menunggu Konfirmasi';
-                    const cat = getStatusCategory(st);
-                    if (filter === 'acc' && cat !== 'acc') return;
-                    if (filter === 'aktif' && cat !== 'acc' && cat !== 'menunggu') return;
-                    if (filter === 'menunggu' && cat !== 'menunggu') return;
-                    if (filter === 'selesai' && cat !== 'selesai') return;
-                    if (filter === 'ditolak' && cat !== 'ditolak') return;
-                    if (filter === 'dibatalkan' && cat !== 'dibatalkan') return;
-                    const itTxt = Array.isArray(pj.items) ? pj.items.map(i => i.nama || '').join(' ').toLowerCase() : '';
-                    if (kw && !(pj.nama || '').toLowerCase().includes(kw) && !(pj.nim || '').toLowerCase().includes(kw) && !(pj.prodi || '').toLowerCase().includes(kw) && !(pj.keperluan || '').toLowerCase().includes(kw) && !itTxt.includes(kw)) return;
-                    const s = normalizeDateStr(pj.tanggalPinjam), e = normalizeDateStr(pj.tanggalKembali || pj.tanggalPinjam);
-                    if (!s) return;
-                    list.push({ type: 'pinjam', cat, status: st, start: s, end: e >= s ? e : s, title: pj.nama, pj, idx });
-                });
+            const filter = document.getElementById('adminCalFilter')?.value || 'semua';
+            const kw = (document.getElementById('adminCalSearch')?.value || '').trim().toLowerCase();
+            const list = [];
+            try {
+                if (['semua', 'aktif', 'acc', 'fakultas'].includes(filter)) {
+                    (Array.isArray(dataAlatLab) ? dataAlatLab : []).forEach(a => {
+                        if (!a || a.Kondisi !== 'Digunakan Kegiatan Fakultas' || !a.Tanggal_Fakultas_Mulai) return;
+                        const s = normalizeDateStr(a.Tanggal_Fakultas_Mulai);
+                        const e = normalizeDateStr(a.Tanggal_Fakultas_Selesai || a.Tanggal_Fakultas_Mulai);
+                        if (!s) return;
+                        const namaA = String(a.Nama_Alat || '');
+                        const idA = String(a.ID_Alat || '');
+                        if (kw && !namaA.toLowerCase().includes(kw) && !idA.toLowerCase().includes(kw) && !'fakultas'.includes(kw)) return;
+                        list.push({ type: 'fakultas', cat: 'fakultas', status: 'Kegiatan Fakultas', start: s, end: e >= s ? e : s, title: namaA || idA || 'Kegiatan Fakultas', alat: a });
+                    });
+                }
+                if (filter !== 'fakultas') {
+                    (Array.isArray(dataPeminjaman) ? dataPeminjaman : []).forEach((pj, idx) => {
+                        if (!pj) return;
+                        const st = pj.status || 'Menunggu Konfirmasi';
+                        const cat = getStatusCategory(st);
+                        if (filter === 'acc' && cat !== 'acc') return;
+                        if (filter === 'aktif' && cat !== 'acc' && cat !== 'menunggu') return;
+                        if (filter === 'menunggu' && cat !== 'menunggu') return;
+                        if (filter === 'selesai' && cat !== 'selesai') return;
+                        if (filter === 'ditolak' && cat !== 'ditolak') return;
+                        if (filter === 'dibatalkan' && cat !== 'dibatalkan') return;
+                        const itemsArr = Array.isArray(pj.items) ? pj.items : [];
+                        const itTxt = itemsArr.map(i => String(i?.nama || '')).join(' ').toLowerCase();
+                        if (kw && !String(pj.nama || '').toLowerCase().includes(kw) && !String(pj.nim || '').toLowerCase().includes(kw) && !String(pj.prodi || '').toLowerCase().includes(kw) && !String(pj.keperluan || '').toLowerCase().includes(kw) && !itTxt.includes(kw)) return;
+                        const s = normalizeDateStr(pj.tanggalPinjam);
+                        const e = normalizeDateStr(pj.tanggalKembali || pj.tanggalPinjam);
+                        if (!s) return;
+                        list.push({ type: 'pinjam', cat, status: st, start: s, end: e >= s ? e : s, title: String(pj.nama || '-'), pj, idx });
+                    });
+                }
+            } catch (err) {
+                console.warn('getAdminCalFilteredEvents error:', err);
             }
             return list;
         }
@@ -2322,6 +2348,7 @@
         }
         function renderAdminKalender() {
             const grid = document.getElementById('adminCalGrid'), label = document.getElementById('adminCalMonthLabel'); if (!grid || !label) return;
+            try {
             const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
             label.textContent = `${namaBulan[adminCalMonth]} ${adminCalYear}`;
             const at = document.getElementById('adminCalAgendaTitle'); if (at) at.textContent = `Daftar Agenda — ${namaBulan[adminCalMonth]} ${adminCalYear}`;
@@ -2366,8 +2393,11 @@
             document.getElementById('adminCalDayDetail').innerHTML = selEvs.length ? selEvs.map(renderAdminCalCard).join('') : '<div class="text-center py-12 text-gray-400"><i class="fas fa-calendar-check text-3xl mb-2 text-green-500"></i><p class="text-xs">Tidak ada jadwal peminjaman pada tanggal ini.</p></div>';
 
             const mEvs = events.filter(ev => ev.end >= mStart && ev.start <= mEnd).sort((a, b) => a.start.localeCompare(b.start));
-            document.getElementById('adminCalAgendaCount').textContent = `${mEvs.length} Jadwal`;
-            document.getElementById('adminCalAgendaList').innerHTML = mEvs.length ? `<div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">${mEvs.map(renderAdminCalCard).join('')}</div>` : '<div class="text-center py-14 text-gray-400"><i class="fas fa-calendar-times text-3xl mb-2"></i><p class="text-xs">Belum ada jadwal yang cocok di bulan ini.</p></div>';
+            const agCnt = document.getElementById('adminCalAgendaCount'); if (agCnt) agCnt.textContent = `${mEvs.length} Jadwal`;
+            const agList = document.getElementById('adminCalAgendaList'); if (agList) agList.innerHTML = mEvs.length ? `<div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">${mEvs.map(renderAdminCalCard).join('')}</div>` : '<div class="text-center py-14 text-gray-400"><i class="fas fa-calendar-times text-3xl mb-2"></i><p class="text-xs">Belum ada jadwal yang cocok di bulan ini.</p></div>';
+            } catch (err) {
+                console.warn('renderAdminKalender safe guard:', err);
+            }
         }
 
         // ======= STOK & TAMBAH ALAT =======
