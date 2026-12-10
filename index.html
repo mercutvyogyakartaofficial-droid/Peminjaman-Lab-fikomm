@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIP Laboratorium Fikomm UMBY</title>
-    
+
     <!-- SEO & Site Name Meta Tags -->
     <meta name="description" content="Sistem Informasi Inventaris dan Peminjaman Alat serta Ruangan Studio Laboratorium Fakultas Ilmu Komunikasi dan Multimedia (FIKOMM) Universitas Mercu Buana Yogyakarta (UMBY). Cek jadwal, ketersediaan alat, dan ajukan peminjaman secara online.">
     <meta name="keywords" content="SIP Laboratorium Fikomm UMBY, Lab Fikomm UMBY, Peminjaman Alat Lab Fikomm, Studio Fikomm UMBY, Universitas Mercu Buana Yogyakarta, Inventaris Laboratorium Komunikasi, Broadcasting UMBY, Peminjaman Kamera Studio UMBY">
@@ -568,7 +568,7 @@
                     <button onclick="manualSyncButton()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold rounded-lg transition-colors shrink-0 shadow-xs"><i class="fas fa-sync-alt mr-1"></i> Cek Terbaru</button>
                 </div>
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm">
-                    <div><h3 class="font-bold text-gray-800 dark:text-white">Riwayat & Pengembalian Peminjaman</h3><p class="text-xs text-gray-500 dark:text-gray-400">Klik baris peminjaman atau tombol <strong>Detail</strong> untuk melihat informasi satu peminjaman secara penuh.</p></div>
+                    <div><h3 class="font-bold text-gray-800 dark:text-white">Riwayat & Pengembalian Peminjaman</h3><p class="text-xs text-gray-500 dark:text-gray-400">Klik baris peminjaman atau tombol <strong>Detail / Edit</strong> untuk melihat informasi penuh serta menambah atau mengurangi alat yang dipinjam.</p></div>
                     <div class="flex items-center gap-4 text-sm font-semibold">
                         <div class="text-center px-4 border-r border-gray-200 dark:border-slate-600"><span class="block text-gray-500 dark:text-gray-400 text-xs uppercase">Menunggu</span><span class="text-orange-500 text-lg" id="stat-menunggu">0</span></div>
                         <div class="text-center px-4 border-r border-gray-200 dark:border-slate-600"><span class="block text-gray-500 dark:text-gray-400 text-xs uppercase">Dipinjam</span><span class="text-blue-600 text-lg" id="stat-dipinjam">0</span></div>
@@ -744,7 +744,7 @@
                     </div>
                     <div class="space-y-4">
                         <div><label class="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">URL Web App Google Apps Script (<code class="text-blue-500">/exec</code>)</label><input type="url" id="inputSettingScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 text-xs font-mono border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
-                        <div><label class="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">ID Google Sheet (Spreadsheet ID)</label><input type="text" id="inputSettingSheetId" placeholder="1TDfsWQNSmwHWFhr6VzmcCSfV89KBSY4qVa9U2slCqlo" class="w-full px-3.5 py-2.5 text-xs font-mono border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                        <div><label class="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-1">ID Google Sheet (Spreadsheet ID)</label><div class="relative"><input type="password" id="inputSettingSheetId" placeholder="ID Spreadsheet..." class="w-full px-3.5 py-2.5 pr-10 text-xs font-mono border border-gray-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"><i class="fas fa-eye absolute right-3.5 top-3 text-gray-400 cursor-pointer hover:text-gray-600" onclick="togglePasswordVisibility('inputSettingSheetId', this)"></i></div></div>
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                             <button onclick="resetSheetSettings()" type="button" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 rounded-lg transition-colors"><i class="fas fa-undo mr-1"></i> Default Awal</button>
                             <div class="flex flex-wrap gap-2">
@@ -768,11 +768,18 @@
 
     <script>
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwl0Cnia72n1E-UOI7XSGegSIrUa0EV_aAcFM9qrqwfrJKCp39_AUqQJkZU9ERodJUv/exec';
-        const DEFAULT_SHEET_ID = '1TDfsWQNSmwHWFhr6VzmcCSfV89KBSY4qVa9U2slCqlo';
+        const _SID_ENC = 'MVREZnNXUU5TbXdIV0ZocjZWem1jQ1NmVjg5S0JTWTRxVmE5VTJzbENxbG8=';
+        const DEFAULT_SHEET_ID = atob(_SID_ENC);
         const HOTLINE_WA_NUMBER = '6285158173155';
         const STORAGE_KEY_SCRIPT_URL = 'fikomm_custom_script_url';
         const STORAGE_KEY_SHEET_ID = 'fikomm_custom_sheet_id';
-        const MIGRATION_KEY = 'fikomm_url_migration_v9';
+        const SESSION_KEY_ADMIN = 'fikomm_admin_active';
+        const SESSION_KEY_LAST_ACTIVE = 'fikomm_admin_last_active';
+        const STORAGE_KEY_LOGIN_FAILS = 'fikomm_login_fails';
+        const STORAGE_KEY_LOGIN_LOCK = 'fikomm_login_lock_until';
+        const ADMIN_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+        const MIGRATION_KEY = 'fikomm_url_migration_v18';
+        function esc(val) { return String(val ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
         if (localStorage.getItem(MIGRATION_KEY) !== 'done') {
             localStorage.setItem(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
             localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SHEET_ID);
@@ -869,6 +876,11 @@
             try { dataDosen = JSON.parse(localStorage.getItem(STORAGE_KEY_DOSEN) || '[]'); } catch(e) { dataDosen = []; }
             if (!Array.isArray(dataDosen) || !dataDosen.length) dataDosen = [...defaultDosen];
             renderDropdownJurusan(); renderDropdownKategori(); renderDropdownDosen(); saveDataLocally(); renderKatalog(); updateCartBadge();
+            if (isAdminSessionActive()) {
+                document.getElementById('petugasMenuContainer')?.classList.remove('hidden');
+                document.getElementById('btn-login-petugas')?.classList.add('hidden');
+                document.getElementById('btn-logout-petugas')?.classList.remove('hidden');
+            }
             await syncWithCloud();
         }
 
@@ -1411,28 +1423,67 @@
         function openLoginModal() { closeMobileSidebar(); document.getElementById('inputPassword').value = ''; document.getElementById('loginError').classList.add('hidden'); const m = document.getElementById('loginModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
         function closeLoginModal() { const m = document.getElementById('loginModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function togglePasswordVisibility(id, icon) { const i = document.getElementById(id); if (!i) return; const p = i.type === 'password'; i.type = p ? 'text' : 'password'; icon.classList.toggle('fa-eye', !p); icon.classList.toggle('fa-eye-slash', p); }
+        const isAdminSessionActive = () => sessionStorage.getItem(SESSION_KEY_ADMIN) === '1';
         function verifyLogin() {
             const p = document.getElementById('inputPassword');
+            const errEl = document.getElementById('loginError');
+            const lockUntil = Number(localStorage.getItem(STORAGE_KEY_LOGIN_LOCK) || 0);
+            if (lockUntil > Date.now()) {
+                const sisaMenit = Math.ceil((lockUntil - Date.now()) / 60000);
+                errEl.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${sisaMenit} menit.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
             if (checkAdminAuth(p ? p.value : '')) {
-                if (p) p.value = ''; closeLoginModal();
+                if (p) p.value = '';
+                localStorage.removeItem(STORAGE_KEY_LOGIN_FAILS);
+                localStorage.removeItem(STORAGE_KEY_LOGIN_LOCK);
+                sessionStorage.setItem(SESSION_KEY_ADMIN, '1');
+                sessionStorage.setItem(SESSION_KEY_LAST_ACTIVE, String(Date.now()));
+                closeLoginModal();
                 document.getElementById('petugasMenuContainer').classList.remove('hidden');
                 document.getElementById('btn-login-petugas').classList.add('hidden');
                 document.getElementById('btn-logout-petugas').classList.remove('hidden');
                 openPetugasPanel('tab-peminjaman'); showToast('Berhasil masuk ke Mode Petugas!', 'success');
-            } else document.getElementById('loginError').classList.remove('hidden');
+            } else {
+                const fails = (Number(localStorage.getItem(STORAGE_KEY_LOGIN_FAILS)) || 0) + 1;
+                localStorage.setItem(STORAGE_KEY_LOGIN_FAILS, String(fails));
+                if (fails >= 5) {
+                    localStorage.setItem(STORAGE_KEY_LOGIN_LOCK, String(Date.now() + 5 * 60 * 1000));
+                    errEl.textContent = 'Salah 5x. Login dikunci sementara selama 5 menit.';
+                } else {
+                    errEl.textContent = `Kata sandi tidak sesuai (${fails}/5).`;
+                }
+                errEl.classList.remove('hidden');
+            }
         }
-        function logoutPetugas() {
+        function logoutPetugas(silent = false) {
+            sessionStorage.removeItem(SESSION_KEY_ADMIN);
+            sessionStorage.removeItem(SESSION_KEY_LAST_ACTIVE);
             document.getElementById('petugasMenuContainer').classList.add('hidden');
             document.getElementById('btn-login-petugas').classList.remove('hidden');
             document.getElementById('btn-logout-petugas').classList.add('hidden');
-            closePetugasPanel(); showToast('Anda telah keluar dari Mode Petugas.', 'info');
+            closePetugasPanel();
+            if (!silent) showToast('Anda telah keluar dari Mode Petugas.', 'info');
         }
         function openPetugasPanel(initialTab = 'tab-peminjaman') {
+            if (!isAdminSessionActive()) { openLoginModal(); return; }
             closeMobileSidebar();
             renderAdminPeminjaman(); renderAdminStok(); renderAdminJurusan(); renderAdminKategori(); renderAdminDosen(); prepareTambahAlatForm();
             const m = document.getElementById('petugasPanelModal'); m.classList.remove('hidden'); m.classList.add('flex');
             switchAdminTab(initialTab);
         }
+        setInterval(() => {
+            if (!isAdminSessionActive()) return;
+            const last = Number(sessionStorage.getItem(SESSION_KEY_LAST_ACTIVE) || 0);
+            if (last && Date.now() - last > ADMIN_IDLE_TIMEOUT_MS) {
+                logoutPetugas(true);
+                showToast('Sesi petugas berakhir otomatis karena tidak aktif.', 'info');
+            }
+        }, 60000);
+        ['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => {
+            if (isAdminSessionActive()) sessionStorage.setItem(SESSION_KEY_LAST_ACTIVE, String(Date.now()));
+        }, { passive: true }));
         function closePetugasPanel() { const m = document.getElementById('petugasPanelModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function switchAdminTab(tabId) {
             document.querySelectorAll('.admin-tab-content').forEach(e => e.classList.add('hidden'));
@@ -1543,7 +1594,7 @@
                 let act = '';
                 if (pj.status === 'Menunggu Konfirmasi') act = `<button onclick="openAdminConfirmModal('acc', ${idx})" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors"><i class="fas fa-check mr-1"></i> Setujui / ACC</button> <button onclick="openAdminConfirmModal('tolak', ${idx})" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-lg transition-colors">Tolak</button>`;
                 else if (pj.status === 'Sedang Dipinjam') act = `<button onclick="openReturnModal(${idx})" class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors"><i class="fas fa-undo mr-1"></i> Selesai / Kembali</button> <button onclick="openAdminConfirmModal('batal_acc', ${idx})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 text-xs font-bold rounded-lg transition-colors"><i class="fas fa-ban mr-1"></i> Batalkan ACC</button>`;
-                return `<tr onclick="handleRowPeminjamanClick(event, ${idx})" class="hover:bg-blue-50/40 dark:hover:bg-slate-700/40 cursor-pointer transition-colors" title="Klik untuk melihat detail penuh peminjaman"><td class="py-3 px-4 align-top">${ajuan}<div class="font-bold text-xs text-gray-800 dark:text-white mb-1"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</div><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${bc}">${pj.status}</span></td><td class="py-3 px-4 align-top"><div class="font-bold text-gray-900 dark:text-white">${pj.nama}</div><div class="text-xs text-gray-500">NIM: ${pj.nim || '-'} | WA: ${pj.wa || '-'}</div><div class="mt-1"><select onchange="ubahJurusanPeminjamAdmin(${idx}, this.value)" class="text-[11px] font-semibold bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-slate-600 rounded px-2 py-0.5">${opsiJur}</select></div><div class="text-[11px] text-gray-400 mt-1">Dosen: ${pj.dosen || '-'} | Keperluan: ${pj.keperluan || '-'}</div></td><td class="py-3 px-4 align-top">${itemsHtml}${catHtml}</td><td class="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap"><button onclick="openDetailPeminjamanModal(${idx})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1" title="Lihat Detail Penuh"><i class="fas fa-eye"></i><span class="hidden xl:inline">Detail</span></button> ${act} ${waL} <button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus Data"><i class="fas fa-trash"></i></button></td></tr>`;
+                return `<tr onclick="handleRowPeminjamanClick(event, ${idx})" class="hover:bg-blue-50/40 dark:hover:bg-slate-700/40 cursor-pointer transition-colors" title="Klik untuk melihat detail penuh peminjaman"><td class="py-3 px-4 align-top">${ajuan}<div class="font-bold text-xs text-gray-800 dark:text-white mb-1"><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</div><span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${bc}">${pj.status}</span></td><td class="py-3 px-4 align-top"><div class="font-bold text-gray-900 dark:text-white">${esc(pj.nama)}</div><div class="text-xs text-gray-500">NIM: ${esc(pj.nim || '-')} | WA: ${esc(pj.wa || '-')}</div><div class="mt-1"><select onchange="ubahJurusanPeminjamAdmin(${idx}, this.value)" class="text-[11px] font-semibold bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-slate-600 rounded px-2 py-0.5">${opsiJur}</select></div><div class="text-[11px] text-gray-400 mt-1">Dosen: ${esc(pj.dosen || '-')} | Keperluan: ${esc(pj.keperluan || '-')}</div></td><td class="py-3 px-4 align-top">${itemsHtml}${catHtml}</td><td class="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap"><button onclick="openDetailPeminjamanModal(${idx})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1" title="Lihat Detail Penuh"><i class="fas fa-eye"></i><span class="hidden xl:inline">Detail / Edit</span></button> ${act} ${waL} <button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus Data"><i class="fas fa-trash"></i></button></td></tr>`;
             }).join('');
             document.getElementById('stat-menunggu').textContent = cM; document.getElementById('stat-dipinjam').textContent = cD; document.getElementById('stat-selesai').textContent = cS;
             if (!document.getElementById('tab-kalender')?.classList.contains('hidden')) renderAdminKalender();
@@ -1554,33 +1605,161 @@
             if (e.target.closest('button, a, select, input, textarea, option')) return;
             openDetailPeminjamanModal(idx);
         }
+        function getSisaStokJadwalAdmin(idAlat, pj, excludePjIdx) {
+            const maxU = getMaxStokAlat(idAlat);
+            const sMs = parseDateTimeMs(pj.tanggalPinjam, pj.jamPinjam, false);
+            const eMs = parseDateTimeMs(pj.tanggalKembali || pj.tanggalPinjam, pj.jamKembali, true);
+            let usedByOthers = 0;
+            dataPeminjaman.forEach((o, oi) => {
+                if (oi === excludePjIdx || getStatusCategory(o.status) !== 'acc') return;
+                const oS = parseDateTimeMs(o.tanggalPinjam, o.jamPinjam, false);
+                const oE = parseDateTimeMs(o.tanggalKembali || o.tanggalPinjam, o.jamKembali, true);
+                if (sMs <= oE && eMs >= oS && Array.isArray(o.items)) {
+                    o.items.forEach(x => { if (sameId(x.id || x.ID_Alat, idAlat)) usedByOthers += (Number(x.qty) || 1); });
+                }
+            });
+            return Math.max(0, maxU - usedByOthers);
+        }
+
+        function adminUbahQtyItemPinjam(pjIdx, itemIdx, delta) {
+            const pj = dataPeminjaman[pjIdx];
+            if (!pj || !Array.isArray(pj.items) || !pj.items[itemIdx]) return;
+            const cat = getStatusCategory(pj.status);
+            if (cat !== 'menunggu' && cat !== 'acc') return showToast('Item hanya bisa diubah pada peminjaman Menunggu atau Sedang Dipinjam.', 'error');
+
+            const item = pj.items[itemIdx];
+            const idAlat = item.id || item.ID_Alat;
+            const curQty = Number(item.qty) || 1;
+            const nextQty = curQty + delta;
+
+            if (nextQty <= 0) {
+                adminHapusItemPinjam(pjIdx, itemIdx);
+                return;
+            }
+
+            const maxAllowed = cat === 'acc' ? getSisaStokJadwalAdmin(idAlat, pj, pjIdx) : getMaxStokAlat(idAlat);
+            if (delta > 0 && nextQty > maxAllowed) {
+                return showToast(`Stok tidak mencukupi! Maksimal tersedia di jadwal ini: ${maxAllowed} unit.`, 'error');
+            }
+
+            item.qty = nextQty;
+            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
+            openDetailPeminjamanModal(pjIdx);
+            showToast(`Jumlah "${item.nama}" diubah menjadi ${nextQty} unit.`, 'success');
+        }
+
+        function adminHapusItemPinjam(pjIdx, itemIdx) {
+            const pj = dataPeminjaman[pjIdx];
+            if (!pj || !Array.isArray(pj.items) || !pj.items[itemIdx]) return;
+            const cat = getStatusCategory(pj.status);
+            if (cat !== 'menunggu' && cat !== 'acc') return showToast('Item hanya bisa dihapus pada peminjaman Menunggu atau Sedang Dipinjam.', 'error');
+            if (pj.items.length <= 1) {
+                return showToast('Minimal harus ada 1 item di dalam peminjaman! Gunakan tombol Tolak/Batalkan/Hapus jika ingin membatalkan seluruh peminjaman.', 'error');
+            }
+            const removed = pj.items.splice(itemIdx, 1)[0];
+            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
+            openDetailPeminjamanModal(pjIdx);
+            showToast(`"${removed.nama}" dihapus dari daftar pinjaman ${pj.nama}.`, 'info');
+        }
+
+        function adminTambahItemPinjam(pjIdx) {
+            const pj = dataPeminjaman[pjIdx];
+            if (!pj) return;
+            const cat = getStatusCategory(pj.status);
+            if (cat !== 'menunggu' && cat !== 'acc') return showToast('Item hanya bisa ditambahkan pada peminjaman Menunggu atau Sedang Dipinjam.', 'error');
+
+            const sel = document.getElementById('adminAddAlatSelect');
+            const qtyInp = document.getElementById('adminAddAlatQty');
+            const idAlat = (sel?.value || '').trim();
+            const addQty = Math.max(1, parseInt(qtyInp?.value || '1', 10) || 1);
+            if (!idAlat) return showToast('Pilih alat atau ruangan yang ingin ditambahkan terlebih dahulu!', 'error');
+
+            const alat = dataAlatLab.find(a => sameId(a.ID_Alat, idAlat));
+            if (!alat) return showToast('Alat tidak ditemukan di katalog.', 'error');
+            if (['Rusak', 'Maintenance', 'Belum Tersedia'].includes(alat.Kondisi)) {
+                return showToast(`"${alat.Nama_Alat}" sedang berstatus ${alat.Kondisi}.`, 'error');
+            }
+
+            if (!Array.isArray(pj.items)) pj.items = [];
+            const existing = pj.items.find(it => sameId(it.id || it.ID_Alat, alat.ID_Alat));
+            const curQty = existing ? (Number(existing.qty) || 1) : 0;
+            const totalTarget = curQty + addQty;
+            const maxAllowed = cat === 'acc' ? getSisaStokJadwalAdmin(alat.ID_Alat, pj, pjIdx) : getMaxStokAlat(alat.ID_Alat);
+
+            if (totalTarget > maxAllowed) {
+                return showToast(`Stok "${alat.Nama_Alat}" tidak mencukupi! Maksimal tersedia di jadwal ini: ${maxAllowed} unit (sudah dipinjam ${curQty} unit).`, 'error');
+            }
+
+            if (existing) {
+                existing.qty = totalTarget;
+            } else {
+                pj.items.push({ id: alat.ID_Alat, nama: alat.Nama_Alat, kategori: alat.Kategori || 'Umum', qty: addQty });
+            }
+
+            saveDataLocally(); pushToCloud(); renderAdminPeminjaman(); renderAdminKalender(); renderKatalog();
+            openDetailPeminjamanModal(pjIdx);
+            showToast(`"${alat.Nama_Alat}" (${addQty} unit) berhasil ditambahkan ke pinjaman ${pj.nama}!`, 'success');
+        }
+
         function openDetailPeminjamanModal(idx) {
             const pj = dataPeminjaman[idx]; if (!pj) return;
             const cat = getStatusCategory(pj.status);
+            const canEditItems = (cat === 'menunggu' || cat === 'acc');
             const badgeCls = cat === 'menunggu' ? 'bg-orange-500 text-white' : cat === 'acc' ? 'bg-blue-600 text-white' : cat === 'ditolak' ? 'bg-rose-600 text-white' : cat === 'dibatalkan' ? 'bg-slate-500 text-white' : 'bg-green-600 text-white';
             document.getElementById('detailPjSubtitle').textContent = `ID Tiket: ${pj.idPinjam || '-'}`;
 
             const itemsHtml = Array.isArray(pj.items) && pj.items.length
-                ? pj.items.map((it, i) => `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-gray-50 dark:bg-slate-700/50 border border-gray-200 dark:border-slate-600">
-                    <div>
-                        <span class="text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400">${it.id || it.ID_Alat || '-'}</span>
-                        <p class="text-xs sm:text-sm font-bold text-gray-800 dark:text-white">${i + 1}. ${it.nama || '-'}</p>
-                        ${it.kondisiKembali ? `<span class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Kondisi Kembali: ${it.kondisiKembali}</span>` : ''}
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold shrink-0">${it.qty || 1} Unit</span>
-                </div>`).join('')
+                ? pj.items.map((it, i) => {
+                    const qtyControls = canEditItems
+                        ? `<div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="adminUbahQtyItemPinjam(${idx}, ${i}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 font-bold text-xs flex items-center justify-center transition-colors" title="Kurangi 1 unit">−</button>
+                            <span class="min-w-[48px] text-center px-2 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold">${it.qty || 1} Unit</span>
+                            <button type="button" onclick="adminUbahQtyItemPinjam(${idx}, ${i}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-bold text-xs flex items-center justify-center transition-colors" title="Tambah 1 unit">+</button>
+                            <button type="button" onclick="adminHapusItemPinjam(${idx}, ${i})" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-500 hover:text-red-600 flex items-center justify-center text-xs transition-colors ml-0.5" title="Hapus item dari peminjaman"><i class="fas fa-trash-alt"></i></button>
+                           </div>`
+                        : `<span class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold shrink-0">${it.qty || 1} Unit</span>`;
+                    return `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-gray-50 dark:bg-slate-700/50 border border-gray-200 dark:border-slate-600">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400">${esc(it.id || it.ID_Alat || '-')}</span>
+                            <p class="text-xs sm:text-sm font-bold text-gray-800 dark:text-white truncate">${i + 1}. ${esc(it.nama || '-')}</p>
+                            ${it.kondisiKembali ? `<span class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Kondisi Kembali: ${esc(it.kondisiKembali)}</span>` : ''}
+                        </div>
+                        ${qtyControls}
+                    </div>`;
+                }).join('')
                 : '<p class="text-xs text-gray-400">Tidak ada daftar item.</p>';
+
+            let addItemBoxHtml = '';
+            if (canEditItems) {
+                const availableAlatOpts = dataAlatLab
+                    .filter(a => !['Rusak', 'Maintenance', 'Belum Tersedia'].includes(a.Kondisi))
+                    .map(a => `<option value="${esc(a.ID_Alat)}">${esc(a.ID_Alat)} — ${esc(a.Nama_Alat)} (Stok: ${Number(a.Stok_Tersedia) || 0})</option>`)
+                    .join('');
+                addItemBoxHtml = `<div class="mt-3 p-3.5 rounded-xl bg-blue-50/60 dark:bg-slate-700/40 border border-dashed border-blue-300 dark:border-slate-500 space-y-2">
+                    <p class="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-300 flex items-center gap-1.5"><i class="fas fa-plus-circle"></i> Tambah Alat / Ruangan ke Peminjaman Ini</p>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <select id="adminAddAlatSelect" class="flex-1 px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Pilih alat atau ruangan --</option>
+                            ${availableAlatOpts}
+                        </select>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="number" id="adminAddAlatQty" min="1" value="1" class="w-16 px-2.5 py-2 text-xs font-bold text-center bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" title="Jumlah unit">
+                            <button type="button" onclick="adminTambahItemPinjam(${idx})" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-xs transition-colors flex items-center gap-1.5 shrink-0"><i class="fas fa-plus"></i> Tambah</button>
+                        </div>
+                    </div>
+                </div>`;
+            }
 
             const ajuanTxt = pj.tanggalPengajuan ? `${formatReadableDate(pj.tanggalPengajuan)}${pj.jamPengajuan ? ' (' + normalizeTimeStr(pj.jamPengajuan) + ' WIB)' : ''}` : '-';
             const catTitle = cat === 'ditolak' ? 'Alasan Penolakan' : cat === 'dibatalkan' ? 'Alasan Pembatalan' : 'Catatan Pengembalian';
             const catBoxCls = cat === 'ditolak' ? 'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' : cat === 'dibatalkan' ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200' : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200';
-            const catHtml = pj.catatanKembali ? `<div class="p-3.5 rounded-xl border ${catBoxCls}"><p class="text-[11px] font-bold uppercase mb-1">${catTitle}</p><p class="text-xs leading-relaxed">${pj.catatanKembali}</p></div>` : '';
+            const catHtml = pj.catatanKembali ? `<div class="p-3.5 rounded-xl border ${catBoxCls}"><p class="text-[11px] font-bold uppercase mb-1">${catTitle}</p><p class="text-xs leading-relaxed">${esc(pj.catatanKembali)}</p></div>` : '';
 
             document.getElementById('detailPeminjamanBody').innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100 dark:border-slate-700">
                     <div>
                         <p class="text-[11px] uppercase font-bold text-gray-400">Status Peminjaman</p>
-                        <span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold uppercase ${badgeCls}">${pj.status}</span>
+                        <span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold uppercase ${badgeCls}">${esc(pj.status)}</span>
                     </div>
                     <div class="text-left sm:text-right">
                         <p class="text-[11px] uppercase font-bold text-gray-400">Waktu Pengajuan</p>
@@ -1588,11 +1767,11 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 dark:bg-slate-700/40 p-4 rounded-xl border border-gray-200 dark:border-slate-600 text-xs">
-                    <div><p class="text-[10px] uppercase font-bold text-gray-400">Nama Peminjam</p><p class="font-bold text-sm text-gray-900 dark:text-white mt-0.5">${pj.nama || '-'}</p></div>
-                    <div><p class="text-[10px] uppercase font-bold text-gray-400">NIM</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 font-mono">${pj.nim || '-'}</p></div>
-                    <div><p class="text-[10px] uppercase font-bold text-gray-400">No. WhatsApp</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${pj.wa || '-'}</p></div>
-                    <div><p class="text-[10px] uppercase font-bold text-gray-400">Konsentrasi / Jurusan</p><p class="font-semibold text-blue-600 dark:text-blue-400 mt-0.5">${pj.prodi || '-'}</p></div>
-                    <div class="sm:col-span-2"><p class="text-[10px] uppercase font-bold text-gray-400">Dosen Pengampu</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${pj.dosen || '-'}</p></div>
+                    <div><p class="text-[10px] uppercase font-bold text-gray-400">Nama Peminjam</p><p class="font-bold text-sm text-gray-900 dark:text-white mt-0.5">${esc(pj.nama || '-')}</p></div>
+                    <div><p class="text-[10px] uppercase font-bold text-gray-400">NIM</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5 font-mono">${esc(pj.nim || '-')}</p></div>
+                    <div><p class="text-[10px] uppercase font-bold text-gray-400">No. WhatsApp</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${esc(pj.wa || '-')}</p></div>
+                    <div><p class="text-[10px] uppercase font-bold text-gray-400">Konsentrasi / Jurusan</p><p class="font-semibold text-blue-600 dark:text-blue-400 mt-0.5">${esc(pj.prodi || '-')}</p></div>
+                    <div class="sm:col-span-2"><p class="text-[10px] uppercase font-bold text-gray-400">Dosen Pengampu</p><p class="font-semibold text-gray-800 dark:text-gray-200 mt-0.5">${esc(pj.dosen || '-')}</p></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div class="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
@@ -1601,12 +1780,16 @@
                     </div>
                     <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-slate-700/40 border border-gray-200 dark:border-slate-600">
                         <p class="text-[10px] uppercase font-bold text-gray-400 mb-1"><i class="fas fa-book-open mr-1"></i> Keperluan / Mata Kuliah</p>
-                        <p class="font-semibold text-gray-800 dark:text-white">${pj.keperluan || '-'}</p>
+                        <p class="font-semibold text-gray-800 dark:text-white">${esc(pj.keperluan || '-')}</p>
                     </div>
                 </div>
                 <div>
-                    <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-2">Daftar Alat / Ruangan Dipinjam (${Array.isArray(pj.items) ? pj.items.reduce((a, b) => a + (Number(b.qty) || 1), 0) : 0} Unit)</p>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <p class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">Daftar Alat / Ruangan Dipinjam (${Array.isArray(pj.items) ? pj.items.reduce((a, b) => a + (Number(b.qty) || 1), 0) : 0} Unit)</p>
+                        ${canEditItems ? '<span class="text-[10px] font-semibold text-blue-600 dark:text-blue-400"><i class="fas fa-edit mr-1"></i>Bisa Tambah / Kurangi</span>' : ''}
+                    </div>
                     <div class="space-y-2">${itemsHtml}</div>
+                    ${addItemBoxHtml}
                 </div>
                 ${catHtml}
             `;
@@ -1766,7 +1949,7 @@
             let actions = '';
             if (ev.cat === 'menunggu') actions = `<button onclick="openAdminConfirmModal('acc', ${idx})" class="flex-1 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded-lg transition-colors"><i class="fas fa-check mr-1"></i> ACC</button><button onclick="openAdminConfirmModal('tolak', ${idx})" class="flex-1 py-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-[11px] font-bold rounded-lg transition-colors">Tolak</button>`;
             else if (ev.cat === 'acc') actions = `<button onclick="openReturnModal(${idx})" class="flex-1 py-1.5 bg-green-600 hover:bg-green-700 text-white text-[11px] font-bold rounded-lg transition-colors"><i class="fas fa-undo mr-1"></i> Kembali</button><button onclick="openAdminConfirmModal('batal_acc', ${idx})" class="flex-1 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-[11px] font-bold rounded-lg transition-colors">Batal ACC</button>`;
-            return `<div class="p-3.5 rounded-xl border ${st.border} space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-gray-900 dark:text-white">${pj.nama}</p><p class="text-[11px] text-gray-500 dark:text-gray-400">${pj.nim || '-'} • ${pj.prodi || '-'}</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${st.badge}">${pj.status}</span></div><p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400"><i class="fas fa-clock mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</p><div class="text-[11px] text-gray-700 dark:text-gray-200 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-gray-100 dark:border-slate-700 space-y-0.5">${itemsHtml}</div><div class="text-[11px] text-gray-500 dark:text-gray-400 space-y-0.5"><p><strong>Dosen:</strong> ${pj.dosen || '-'} | <strong>ID:</strong> <span class="font-mono">${pj.idPinjam}</span></p><p><strong>Keperluan:</strong> ${pj.keperluan || '-'}</p></div>${catHtml}<div class="flex items-center gap-1.5 pt-1">${actions}${waBtn}<button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus"><i class="fas fa-trash"></i></button></div></div>`;
+            return `<div class="p-3.5 rounded-xl border ${st.border} space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-gray-900 dark:text-white">${pj.nama}</p><p class="text-[11px] text-gray-500 dark:text-gray-400">${pj.nim || '-'} • ${pj.prodi || '-'}</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${st.badge}">${pj.status}</span></div><p class="text-[11px] font-semibold text-blue-600 dark:text-blue-400"><i class="fas fa-clock mr-1"></i> ${formatRentangJadwal(pj.tanggalPinjam, pj.jamPinjam, pj.tanggalKembali, pj.jamKembali)}</p><div class="text-[11px] text-gray-700 dark:text-gray-200 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-gray-100 dark:border-slate-700 space-y-0.5">${itemsHtml}</div><div class="text-[11px] text-gray-500 dark:text-gray-400 space-y-0.5"><p><strong>Dosen:</strong> ${pj.dosen || '-'} | <strong>ID:</strong> <span class="font-mono">${pj.idPinjam}</span></p><p><strong>Keperluan:</strong> ${pj.keperluan || '-'}</p></div>${catHtml}<div class="flex items-center gap-1.5 pt-1">${actions}${waBtn}<button onclick="openDetailPeminjamanModal(${idx})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs rounded-lg transition-colors" title="Detail / Edit Alat"><i class="fas fa-edit"></i></button><button onclick="openAdminConfirmModal('hapus', ${idx})" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 text-red-600 text-xs rounded-lg transition-colors" title="Hapus"><i class="fas fa-trash"></i></button></div></div>`;
         }
         function renderAdminKalender() {
             const grid = document.getElementById('adminCalGrid'), label = document.getElementById('adminCalMonthLabel'); if (!grid || !label) return;
